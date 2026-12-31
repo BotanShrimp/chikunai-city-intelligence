@@ -1,4 +1,4 @@
-import { sites, portalHost } from "@chikunai/domain";
+import { portalHost } from "@chikunai/domain";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
