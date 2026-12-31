@@ -22,12 +22,10 @@ for (const [app, target] of Object.entries(targets)) {
   assert.equal(target.name, city ? "chikunai-city-worker" : "chikunai-portal-worker");
   assert.deepEqual(
     target.routes,
-    (city ? ["kanagawa.chikunai.jp"] : [portalHost]).map(
-      (pattern) => ({
-        pattern,
-        custom_domain: true,
-      }),
-    ),
+    (city ? ["kanagawa.chikunai.jp"] : [portalHost]).map((pattern) => ({
+      pattern,
+      custom_domain: true,
+    })),
   );
   assert.equal(target.workers_dev, false);
   // Local browser suites exercise many pages from one IP within a minute.
