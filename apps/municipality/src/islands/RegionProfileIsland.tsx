@@ -8,14 +8,20 @@ export interface RegionProfileIslandProps {
   city: CityContext;
   version?: string;
   wardCode?: string;
+  search?: string;
 }
 
-export function RegionProfileIsland({ city, version, wardCode }: RegionProfileIslandProps) {
+export function RegionProfileIsland({
+  city,
+  version,
+  wardCode,
+  search = "",
+}: RegionProfileIslandProps) {
   const params = useMemo(() => {
-    const search = new URLSearchParams();
-    if (wardCode) search.set("ward", wardCode);
-    return search;
-  }, [wardCode]);
+    const params = new URLSearchParams(search);
+    if (wardCode) params.set("ward", wardCode);
+    return params;
+  }, [search, wardCode]);
   const { wardMonthly, ageWard, loading, error, unavailable, changed, retry } = usePublicData(
     "regions",
     city,

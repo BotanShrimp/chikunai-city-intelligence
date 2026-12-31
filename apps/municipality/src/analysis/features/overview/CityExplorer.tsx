@@ -47,7 +47,12 @@ export default function CityExplorer({
     .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
   const max = wards[0]?.value;
   const choose = (ward: string, key: Metric = metric) => {
-    navigate(buildPath(city, route, { ward, metric: key }));
+    const next = buildPath(city, route, { ward, metric: key });
+    if (route === "regions") {
+      window.location.assign(next);
+      return;
+    }
+    navigate(next);
   };
   const explanation =
     change == null

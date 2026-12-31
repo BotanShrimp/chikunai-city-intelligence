@@ -15,5 +15,6 @@ const city = { ...municipalityContext(Astro.locals.site), features: model.featur
     city={city}
     version={model.snapshot || undefined}
     wardCode={model.area}
+    search={Astro.url.search}
   />
 </MunicipalityLayout>
