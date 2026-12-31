@@ -1,0 +1,11 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@chikunai/ui",
+  "version": "0.0.0",
+  "exports": {
+    "./security": "./security.ts",
+    "./seo": "./seo.ts"
+  },
+  "dependencies": {}
+}

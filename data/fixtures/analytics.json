@@ -1,0 +1,94 @@
+{
+  "population/population_ward_monthly.json": {
+    "dataset_id": "yokohama_population_household_monthly_ward",
+    "release_id": "20261228T031129Z-a50bcf51",
+    "source_name": "横浜市 政策経営局 統計情報課「男女別人口及び世帯数－行政区」",
+    "source_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+    "license_id": "CC-BY-4.0",
+    "unit": {
+      "population": "人",
+      "households": "世帯",
+      "area_km2": "平方キロメートル",
+      "density_per_km2": "人/平方キロメートル"
+    },
+    "period": "2014-06-01..2026-12-01",
+    "latest_date": "2026-12-01",
+    "latest_summary": [
+      {
+        "geography_code": "141178",
+        "geography_name": "青葉区",
+        "geography_name_en": "Aoba",
+        "is_city": false,
+        "display_order": 13,
+        "area_km2": 35.22,
+        "households": 136803,
+        "population_total": 306953,
+        "population_male": 147678,
+        "population_female": 159275,
+        "persons_per_household": 2.24,
+        "density_per_km2": 8715.0,
+        "mom_household_change": 49,
+        "mom_population_change": -49,
+        "prev_year_date": "2025-12-01",
+        "yoy_population_change": 658,
+        "yoy_population_change_pct": 0.21
+      }
+    ]
+  },
+  "population/population_age_ward.json": {
+    "dataset_id": "yokohama_population_by_age_annual_ward",
+    "release_id": "20261228T031129Z-a50bcf51",
+    "source_name": "横浜市 政策経営局 統計情報課「年齢、男女別人口－行政区」",
+    "source_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei03.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+    "license_id": "CC-BY-4.0",
+    "unit": {
+      "population": "人",
+      "rate": "%"
+    },
+    "period": "2014-01-01..2026-01-01",
+    "latest_date": "2026-01-01",
+    "annual_series": [
+      {
+        "year": 2026,
+        "reference_date": "2026-01-01",
+        "geography_code": "141178",
+        "geography_name": "青葉区",
+        "is_city": false,
+        "is_provisional": true,
+        "census_base_year": 2020,
+        "total_reported": 306515,
+        "unknown_age": 6400,
+        "known_age_total": 300115,
+        "age_0_14": 34742,
+        "age_15_64": 191474,
+        "age_65_plus": 73899,
+        "age_75_plus": 42385,
+        "young_rate_pct": 11.58,
+        "working_rate_pct": 63.8,
+        "aging_rate_pct": 24.62,
+        "unknown_age_share_pct": 2.09
+      }
+    ]
+  },
+  "finance/finance_general_account.json": {
+    "dataset_id": "yokohama_general_account",
+    "release_id": "20261228T031129Z-a50bcf51",
+    "source_name": "横浜市統計書 第19章 財政 2-(1)(2) 一般会計決算（歳入・歳出）",
+    "source_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/tokeisho/19.html",
+    "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+    "license_id": "CC-BY-4.0",
+    "unit": "千円",
+    "period": "FY1998..FY2025",
+    "annual_totals": [
+      {
+        "fiscal_year": 1998,
+        "revenue_initial_budget": null,
+        "revenue_actual": null,
+        "expenditure_initial_budget": 1342830577.0,
+        "expenditure_actual": 1411916358.498
+      }
+    ]
+  }
+}

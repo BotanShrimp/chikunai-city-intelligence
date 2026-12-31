@@ -1,0 +1,123 @@
+[
+  {
+    "id": "jp-990001",
+    "code": "990001",
+    "name_ja": "テストplain",
+    "slug": "plain",
+    "level": "city",
+    "parent_id": "jp-990078",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-990019",
+    "code": "990019",
+    "name_ja": "テストcoast",
+    "slug": "coast",
+    "level": "town",
+    "parent_id": "jp-990078",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-990027",
+    "code": "990027",
+    "name_ja": "テストhill",
+    "slug": "hill",
+    "level": "village",
+    "parent_id": "jp-990078",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-990035",
+    "code": "990035",
+    "name_ja": "テストharbor",
+    "slug": "harbor",
+    "level": "city",
+    "parent_id": "jp-990078",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-990043",
+    "code": "990043",
+    "name_ja": "テストeast",
+    "slug": "east",
+    "level": "ward",
+    "parent_id": "jp-990035",
+    "display_order": 1,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-990051",
+    "code": "990051",
+    "name_ja": "テストwest",
+    "slug": "west",
+    "level": "ward",
+    "parent_id": "jp-990035",
+    "display_order": 2,
+    "valid_from": null,
+    "valid_to": "2030-01-01"
+  },
+  {
+    "id": "jp-990060",
+    "code": "990060",
+    "name_ja": "テストsouth",
+    "slug": "south",
+    "level": "ward",
+    "parent_id": "jp-990035",
+    "display_order": 3,
+    "valid_from": "2030-01-01",
+    "valid_to": null
+  },
+  {
+    "id": "jp-990078",
+    "code": "990078",
+    "name_ja": "テストsample",
+    "slug": "sample",
+    "level": "prefecture",
+    "parent_id": null,
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-130001",
+    "code": "130001",
+    "name_ja": "テストtokyo",
+    "slug": "tokyo",
+    "level": "prefecture",
+    "parent_id": null,
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-131016",
+    "code": "131016",
+    "name_ja": "テストcentral",
+    "slug": "central",
+    "level": "special_ward",
+    "parent_id": "jp-130001",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-132012",
+    "code": "132012",
+    "name_ja": "テストplain",
+    "slug": "plain",
+    "level": "city",
+    "parent_id": "jp-130001",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  }
+]

@@ -1,0 +1,139 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yokohama-ci.open-data.local/schemas/datasets/registry.schema.json",
+  "title": "Yokohama CI Dataset Registry EntryGroup",
+  "description": "Governance and provenance registry record for upstream official public datasets.",
+  "type": "object",
+  "required": [
+    "registry_group_id",
+    "domain",
+    "verified_at",
+    "datasets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "registry_group_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_]+$"
+    },
+    "domain": {
+      "type": "string",
+      "enum": [
+        "population",
+        "finance",
+        "economy",
+        "infrastructure",
+        "mobility",
+        "environment"
+      ]
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date"
+    },
+    "datasets": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "dataset_id",
+          "theme_id",
+          "priority",
+          "dataset_name_ja",
+          "dataset_name_en",
+          "status",
+          "publisher",
+          "portal_url",
+          "resource_url_pattern",
+          "sample_verified_url",
+          "format",
+          "encoding",
+          "license_id",
+          "license_name",
+          "license_url",
+          "redistribution_allowed",
+          "transformation_allowed",
+          "attribution_text_ja",
+          "geography_level",
+          "period_type",
+          "available_period",
+          "update_cadence",
+          "source_last_updated",
+          "unit",
+          "columns_verified",
+          "definition_ja",
+          "known_limitations"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "dataset_id": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "theme_id": {
+            "type": "string",
+            "pattern": "^D[0-9]{2}(/D[0-9]{2})*$"
+          },
+          "priority": {
+            "type": "string",
+            "enum": ["P0", "P1", "P2"]
+          },
+          "dataset_name_ja": { "type": "string", "minLength": 1 },
+          "dataset_name_en": { "type": "string", "minLength": 1 },
+          "status": {
+            "type": "string",
+            "enum": ["verified", "supplementary", "deferred", "rejected"]
+          },
+          "publisher": { "type": "string", "minLength": 1 },
+          "portal_url": { "type": "string", "format": "uri" },
+          "resource_url_pattern": { "type": "string", "minLength": 1 },
+          "sample_verified_url": { "type": "string", "format": "uri" },
+          "format": {
+            "type": "string",
+            "enum": ["csv", "zip_csv", "xlsx", "json", "geojson", "pdf"]
+          },
+          "encoding": { "type": "string", "minLength": 1 },
+          "license_id": { "type": "string", "minLength": 1 },
+          "license_name": { "type": "string", "minLength": 1 },
+          "license_url": { "type": "string", "minLength": 1 },
+          "redistribution_allowed": { "type": "boolean" },
+          "transformation_allowed": { "type": "boolean" },
+          "attribution_text_ja": { "type": "string", "minLength": 1 },
+          "geography_level": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "enum": ["city", "ward", "town", "mesh", "point"]
+            }
+          },
+          "period_type": {
+            "type": "string",
+            "enum": [
+              "point_in_time_annual",
+              "point_in_time_monthly",
+              "fiscal_year",
+              "fiscal_year_end",
+              "calendar_year"
+            ]
+          },
+          "available_period": { "type": "string", "minLength": 1 },
+          "update_cadence": { "type": "string", "minLength": 1 },
+          "source_last_updated": { "type": "string", "minLength": 1 },
+          "unit": { "type": "string", "minLength": 1 },
+          "accounting_scope": { "type": "string" },
+          "columns_verified": {
+            "type": "array",
+            "items": { "type": "string" }
+          },
+          "definition_ja": { "type": "string", "minLength": 1 },
+          "known_limitations": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        }
+      }
+    }
+  }
+}

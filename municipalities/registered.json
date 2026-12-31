@@ -1,0 +1,16 @@
+[
+  {
+    "geographyId": "jp-141003",
+    "hostname": "yokohama.chikunai.jp",
+    "features": ["population", "finance", "regionComparison"],
+    "extensions": [],
+    "series": {
+      "monthly": "yokohama_population_household_monthly_ward",
+      "annual": "yokohama_population_household_annual_city",
+      "age": "yokohama_population_by_age_annual_ward",
+      "general": "yokohama_general_account",
+      "ordinary": "yokohama_ordinary_account",
+      "debt": "yokohama_municipal_debt_by_account"
+    }
+  }
+]

@@ -1,0 +1,38 @@
+name: Verify CHIKUNAI
+on: [push, pull_request, workflow_dispatch, workflow_call]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+      - run: npm ci
+      - run: uv sync --locked
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run test:compat
+      - run: uv run --locked ruff check pipelines
+      - run: uv run --locked ruff format --check pipelines
+      - run: uv run --locked pytest
+      - run: npm run setup:local
+      - run: npm run build
+      - run: npm run check:workers
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - run: npm run test:full

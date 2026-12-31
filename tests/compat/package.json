@@ -1,0 +1,12 @@
+{
+  "name": "@chikunai/compat",
+  "private": true,
+  "type": "module",
+  "devDependencies": {
+    "vite": "8.4.6",
+    "vitest": "5.1.2"
+  },
+  "scripts": {
+    "unit": "vitest run --config vitest.config.ts"
+  }
+}

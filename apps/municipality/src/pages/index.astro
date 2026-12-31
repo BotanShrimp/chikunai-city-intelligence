@@ -1,0 +1,8 @@
+---
+import Prefecture from "../Prefecture.astro";
+const { prefecture } = Astro.locals;
+if (!prefecture) return new Response(null, { status: 404 });
+---
+
+<!doctype html>
+<Prefecture prefecture={prefecture} />

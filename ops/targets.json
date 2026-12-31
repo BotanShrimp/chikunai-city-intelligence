@@ -1,0 +1,68 @@
+{
+  "municipality": {
+    "name": "chikunai-city-worker",
+    "workers_dev": false,
+    "routes": [
+      {
+        "pattern": "kanagawa.chikunai.jp",
+        "custom_domain": true
+      }
+    ],
+    "compatibility_date": "2026-12-24",
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "enabled": true,
+        "head_sampling_rate": 1
+      },
+      "traces": {
+        "enabled": true,
+        "head_sampling_rate": 0.01
+      }
+    },
+    "ratelimits": [
+      {
+        "name": "READ_LIMIT",
+        "namespace_id": "141001",
+        "simple": {
+          "limit": 120,
+          "period": 60
+        }
+      }
+    ],
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "chikunai-ci-db",
+        "database_id": "bfe00d2e-f9c6-4815-bc97-bf40cf68397b"
+      }
+    ],
+    "r2_buckets": [
+      {
+        "binding": "DATA_BUCKET",
+        "bucket_name": "chikunai-ci-data"
+      }
+    ]
+  },
+  "portal": {
+    "name": "chikunai-portal-worker",
+    "compatibility_date": "2026-12-24",
+    "workers_dev": false,
+    "routes": [
+      {
+        "pattern": "www.chikunai.jp",
+        "custom_domain": true
+      }
+    ],
+    "observability": {
+      "enabled": true,
+      "logs": {
+        "enabled": true
+      },
+      "traces": {
+        "enabled": true,
+        "head_sampling_rate": 0.01
+      }
+    }
+  }
+}

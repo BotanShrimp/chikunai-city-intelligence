@@ -1,0 +1,227 @@
+---
+import "../analysis/styles/index.css";
+import CityLayout from "../CityLayout.astro";
+import { RegionalBrand } from "../analysis/components/RegionalBrand";
+import { municipalityContext } from "../analysis/lib/municipality";
+import type { SnapshotPage } from "../server/snapshots";
+
+interface Props {
+  model: SnapshotPage;
+  showFallbackSummary?: boolean;
+  hideDatasetList?: boolean;
+}
+
+const { model, showFallbackSummary = true, hideDatasetList = false } = Astro.props;
+const { prefix, parentPortal } = Astro.locals;
+const city = { ...municipalityContext(Astro.locals.site), features: model.features };
+const { head, links, entries, snapshot, name, rows, base, detail, crumbs } = model;
+---
+
+<CityLayout head={head}>
+  <div
+    id="city-shell"
+    class="min-h-screen flex flex-col"
+    data-prefix={prefix}
+    data-version={snapshot || undefined}
+    data-parent={parentPortal?.href}
+    data-parent-name={parentPortal?.label}
+    data-city={JSON.stringify(city)}
+  >
+    <header class="site-header static-header">
+      <div class="header-inner">
+        <RegionalBrand href={prefix + "/"} label={name} parent={parentPortal} />
+        <nav aria-label="メイン">
+          {
+            links.map((item) => (
+              <a href={prefix + item.path} aria-current={base === item.path ? "page" : undefined}>
+                {item.name}
+              </a>
+            ))
+          }
+        </nav>
+      </div>
+    </header>
+    <div class="civic-notice">{name}の公式サイトではありません。</div>
+
+    <main class="flex-1 region-wrap w-full py-8 space-y-6">
+      {
+        crumbs.length > 1 && (
+          <nav aria-label="パンくず" class="trail">
+            <ol class="flex flex-wrap gap-2">
+              {crumbs.map((item, i) => (
+                <li>
+                  {i > 0 && (
+                    <span aria-hidden="true" class="mr-2">
+                      ›
+                    </span>
+                  )}
+                  {i === crumbs.length - 1 ? (
+                    <span aria-current="page">{item.name}</span>
+                  ) : (
+                    <a href={prefix + item.path} class="underline underline-offset-4">
+                      {item.name}
+                    </a>
+                  )}
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+
+      {!snapshot && <p role="status">公開準備中です。</p>}
+
+      <slot />
+
+      {
+        showFallbackSummary && rows.length > 0 && (
+          <noscript>
+            <section aria-label="最新の統計要約" class="space-y-2">
+              <h2 class="text-lg font-bold text-[#14365d]">最新の統計（要約表）</h2>
+              <p class="text-xs text-slate-600">
+                JavaScript が無効な環境でも確認できる公表値の抜粋です。
+              </p>
+              <table>
+                <caption>{name}の公表値</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">指標</th>
+                    <th scope="col">時点</th>
+                    <th scope="col">値</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {rows.map((row) => (
+                    <tr>
+                      <th scope="row">{row.label}</th>
+                      <td>{row.period}</td>
+                      <td>
+                        {row.value}
+                        {row.note && <small class="block">{row.note}</small>}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </section>
+          </noscript>
+        )
+      }
+
+      {
+        !hideDatasetList && entries.length > 0 && (
+          <section class="island-sources space-y-3 pt-4 border-t border-slate-200">
+            <h2 class="text-base font-bold text-[#14365d]">出典とダウンロード</h2>
+            <div class="grid gap-3 sm:grid-cols-2">
+              {entries.map((entry) => (
+                <article class="rounded-lg border border-slate-200 bg-white p-3 text-sm">
+                  <h3 class="font-bold">
+                    {detail ? (
+                      entry.label
+                    ) : (
+                      <a href={prefix + entry.detailPath} class="underline underline-offset-2">
+                        {entry.label}
+                      </a>
+                    )}
+                  </h3>
+                  <p class="text-xs text-slate-600 mt-1">
+                    {entry.period} · {entry.license_id} · データ版: <code>{entry.release_id}</code>
+                  </p>
+                  <div class="flex flex-wrap gap-3 mt-2 text-xs">
+                    {entry.source_url?.startsWith("https://") && (
+                      <a href={entry.source_url} class="underline underline-offset-2">
+                        原資料
+                      </a>
+                    )}
+                    <a href={prefix + entry.href} class="underline underline-offset-2">
+                      JSONを開く
+                    </a>
+                  </div>
+                </article>
+              ))}
+            </div>
+            {snapshot && (
+              <p class="text-xs text-slate-600">
+                公開版 <code>{snapshot}</code>
+                {base !== "/about/" && (
+                  <>
+                    {" "}
+                    ·{" "}
+                    <a href={prefix + base + "index.md"} class="underline underline-offset-2">
+                      Markdown
+                    </a>
+                  </>
+                )}
+              </p>
+            )}
+          </section>
+        )
+      }
+
+      {
+        !hideDatasetList && entries.length === 0 && snapshot && base !== "/about/" && (
+          <p class="text-xs text-slate-600">
+            公開版 <code>{snapshot}</code> ·{" "}
+            <a href={prefix + base + "index.md"} class="underline underline-offset-2">
+              Markdown
+            </a>
+          </p>
+        )
+      }
+    </main>
+
+    <footer class="region-footer">
+      <div class="region-wrap space-y-1">
+        <a class="action" href={prefix + "/about/"}>このサイトについて →</a>
+        <p class="text-xs">
+          CHIKUNAIは独立したオープンソースプロジェクトです。{name}の公式サイトではありません。
+        </p>
+      </div>
+    </footer>
+  </div>
+</CityLayout>
+
+<style>
+  #city-shell {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  #city-shell header nav {
+    flex-wrap: wrap;
+    row-gap: 0.4rem;
+    max-width: 100%;
+  }
+  #city-shell > main {
+    flex: 1 0 auto;
+    width: min(1100px, 92%);
+    margin-inline: auto;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .island-sources table,
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  th,
+  td {
+    border-bottom: 1px solid #c6dde6;
+    text-align: left;
+    padding: 0.6rem 0.25rem;
+  }
+  thead {
+    background: #143e58;
+    color: white;
+  }
+  td:last-child,
+  th:last-child {
+    text-align: right;
+  }
+  .trail ol {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+  }
+</style>

@@ -1,0 +1,62 @@
+{
+  "name": "chikunai",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "tests/compat"
+  ],
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "check:workers": "node scripts/check-workers.mjs",
+    "check:rollback": "uv run --offline --locked python -m pipelines.jobs.check_rollback",
+    "build": "npm run build:portal && npm run build:municipality",
+    "build:portal": "npm run build -w @chikunai/portal",
+    "build:municipality": "npm run build -w @chikunai/municipality",
+    "preview:portal": "npm run preview -w @chikunai/portal",
+    "preview:municipality": "npm run preview -w @chikunai/municipality",
+    "typecheck": "npm run check --workspaces --if-present",
+    "test": "node --test tests/*.test.mjs",
+    "test:e2e": "npm run migrate:compat -w @chikunai/municipality && playwright test",
+    "setup:local": "npm run migrate -w @chikunai/municipality",
+    "registry": "node scripts/municipalities.mjs",
+    "lint": "eslint apps packages tests scripts municipalities && npm run registry -- --check",
+    "format:check": "prettier --check apps packages tests scripts municipalities",
+    "test:compat": "npm run unit -w @chikunai/compat",
+    "test:full": "npm run migrate:compat -w @chikunai/municipality && playwright test --config playwright.full.mjs",
+    "release:local": "node scripts/storage-local.mjs",
+    "test:deployment": "CHECK_DEPLOYMENT=1 playwright test --config playwright.deployment.mjs",
+    "test:release": "playwright test --config playwright.release.mjs",
+    "test:snapshots": "playwright test --config playwright.snapshots.mjs",
+    "rebuild:local": "uv run --offline --locked python -m pipelines.jobs.rebuild_local",
+    "storage:local": "node scripts/storage-local.mjs"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.6",
+    "@cloudflare/workers-types": "^4",
+    "@playwright/test": "1.66.1",
+    "@types/node": "^24",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "eslint": "^10.17.0",
+    "prettier": "^3",
+    "prettier-plugin-astro": "^0.14.1",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8",
+    "vite": "8.4.6",
+    "wrangler": "4.177.0"
+  },
+  "overrides": {
+    "@cloudflare/vite-plugin@1.72.4": {
+      "wrangler": "$wrangler"
+    }
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "workerd@1.20261217.1": true,
+    "fsevents@2.3.3": false
+  }
+}

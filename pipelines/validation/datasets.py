@@ -1,0 +1,111 @@
+"""Validate source permissions, audit data and outputs independently of publication."""
+
+import hashlib
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+from pipelines.common.geography import municipality_members
+
+
+def require(ok, message):
+    if not ok:
+        raise ValueError(message)
+
+
+def check_id(rid):
+    require(re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[a-f0-9]{8}", rid), "Invalid production release ID")
+
+
+def verify_bytes(blob, info):
+    require(
+        len(blob) > 0
+        and len(blob) == info["size_bytes"]
+        and hashlib.sha256(blob).hexdigest() == info["sha256"],
+        f"Integrity error: {info.get('path') or info.get('url')}",
+    )
+
+
+def validate_sources(ds, registry, raw, *, adapter):
+    name = ds["dataset_id"]
+    names = adapter.source_groups.get(name, (name,))
+    require(
+        ds.get("source_dataset_ids", list(names)) == list(names),
+        f"Source dataset IDs: {name}",
+    )
+    sources = ds["source_files"]
+    require(sources and len({s["url"] for s in sources}) == len(sources), name)
+    remaining = {s["url"] for s in sources}
+    for key in names:
+        entry = registry[key]
+        require(
+            entry["status"] == "verified"
+            and entry["redistribution_allowed"] is True
+            and entry["transformation_allowed"] is True
+            and entry["license_id"] == ds["license_id"] == adapter.license_id
+            and entry["portal_url"] == ds["source_url"],
+            f"License/source: {key}",
+        )
+        pattern = (
+            re.escape(entry["resource_url_pattern"])
+            .replace(r"\{YYMM\}", r"[0-9]{4}")
+            .replace(r"\{YY\}", r"[0-9]{2}")
+        )
+        matches = {url for url in remaining if re.fullmatch(pattern, url)}
+        require(matches, f"Missing source: {key}")
+        remaining -= matches
+    require(not remaining, f"Unexpected source: {name}")
+    for source in sources:
+        datetime.fromisoformat(source["fetched_at"])
+        if raw is not None:
+            verify_bytes(raw[Path(source["url"]).name].read_bytes(), source)
+
+
+def raw_files(root, domains):
+    result = {}
+    for domain in domains:
+        for path in (root / domain).rglob("*"):
+            if path.is_file():
+                if path.name in result:
+                    raise ValueError(f"Ambiguous source file: {path.name}")
+                result[path.name] = path
+    return result
+
+
+def validate_dataset(ds, blob, rid, registry, raw, *, adapter):
+    path = ds["path"]
+    name, field = adapter.datasets[path]
+    members = municipality_members(adapter.geography_id)
+    owner = members[0]
+    require(
+        ds["dataset_id"] == owner["slug"] + "_" + name
+        and ds["domain"] == path.split("/")[0]
+        and ds["status"] == "published"
+        and ds["format"] == "json",
+        path,
+    )
+    validate_sources(ds, registry, raw, adapter=adapter)
+    verify_bytes(blob, ds)
+    data = json.loads(blob)
+    require(
+        data["release_id"] == rid
+        and data.get("municipality_code", owner["code"]) == owner["code"]
+        and data.get("is_fixture", False) is False
+        and all(ds[k] == data[k] for k in ("dataset_id", "license_id", "source_url", "period")),
+        path,
+    )
+    if "file_count" in data:
+        require(len(ds["source_files"]) == data["file_count"], path)
+    rows = len(data[field])
+    if field == "dates":
+        series = data["series_by_geography"]
+        require(
+            len(series) == len(members)
+            and {s["geography_code"] for s in series} == {g["code"] for g in members}
+            and all(len(s["population"]) == len(s["households"]) == rows for s in series),
+            path,
+        )
+        rows *= len(series)
+    require(rows == ds["row_count"] > 0, path)
+    return data

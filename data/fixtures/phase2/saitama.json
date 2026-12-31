@@ -1,0 +1,24 @@
+[
+  {
+    "id": "jp-110001",
+    "code": "110001",
+    "name_ja": "埼玉県",
+    "slug": "saitama",
+    "level": "prefecture",
+    "parent_id": null,
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  },
+  {
+    "id": "jp-111007",
+    "code": "111007",
+    "name_ja": "さいたま市",
+    "slug": "saitama",
+    "level": "city",
+    "parent_id": "jp-110001",
+    "display_order": 0,
+    "valid_from": null,
+    "valid_to": null
+  }
+]

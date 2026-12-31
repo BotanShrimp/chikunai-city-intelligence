@@ -1,0 +1,48 @@
+{
+  "registry_group_id": "population_by_age",
+  "domain": "population",
+  "verified_at": "2026-12-20",
+  "datasets": [
+    {
+      "dataset_id": "yokohama_population_by_age_annual_ward",
+      "theme_id": "D02",
+      "priority": "P0",
+      "dataset_name_ja": "年齢、男女別人口－行政区（推計人口・各年1月1日現在）",
+      "dataset_name_en": "Estimated Population by Single Year of Age and Sex by Ward (Annual)",
+      "status": "verified",
+      "publisher": "横浜市 政策経営局 統計情報課",
+      "portal_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei03.html",
+      "resource_url_pattern": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei03.files/e3yokohama{YY}01.zip",
+      "sample_verified_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei03.files/e3yokohama2601.zip",
+      "format": "zip_csv",
+      "encoding": "utf-8-sig",
+      "license_id": "CC-BY-4.0",
+      "license_name": "クリエイティブ・コモンズ 表示 4.0 国際",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+      "redistribution_allowed": true,
+      "transformation_allowed": true,
+      "attribution_text_ja": "出典：横浜市「年齢、男女別人口－行政区」（https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei03.html）を加工して作成（CC BY 4.0）",
+      "geography_level": ["city", "ward"],
+      "period_type": "point_in_time_annual",
+      "available_period": "2014-01-01..2026-01-01",
+      "update_cadence": "年次（各年1月1日現在）",
+      "source_last_updated": "2026-01-28",
+      "unit": "人",
+      "columns_verified": [
+        "年月日",
+        "全国地方公共団体コード",
+        "市区名",
+        "年齢［歳］",
+        "人口総数［人］",
+        "男［人］",
+        "女［人］"
+      ],
+      "definition_ja": "国勢調査結果を基礎として住民基本台帳・戸籍届出等の増減を加減した各年1月1日現在の各歳別（0〜99歳、100歳以上、年齢不詳、総数）・男女別推計人口。各年ZIP内に横浜市計（e3yokohama.csv）および18区別の計19 CSVファイルを収録。",
+      "known_limitations": [
+        "令和8年（2026年1月1日現在）の収録値は令和2年（2020年）国勢調査確定値を基礎とした「暫定値」（市総数 3,769,748人）であり、令和7年国勢調査確定値へ改定済みの月次推計人口（suikei01、2026年1月1日市総数 3,752,321人）とは基準時点が異なるため、UI上で暫定値ラベルと基準国勢調査年を必ず明示すること。",
+        "国勢調査由来の「年齢不詳」行が存在する（例：2026年横浜市計で 98,789人、青葉区で 6,400人）。年齢3区分（0〜14歳、15〜64歳、65歳以上）の構成比や高齢化率を算出する際は、分母を「年齢不詳を除く年齢確定人口合計」とするか「総数（年齢不詳含む）」とするかを指標辞書（Indicator Dictionary）で厳密に定義・明記する必要がある。",
+        "年齢列の `100` は「100歳以上」を表す集約カテゴリである。"
+      ]
+    }
+  ]
+}

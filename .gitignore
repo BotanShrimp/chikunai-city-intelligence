@@ -1,0 +1,46 @@
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Node / Frontend / Cloudflare Workers
+node_modules/
+dist/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+
+# Python / uv / DuckDB
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+*.duckdb
+*.duckdb.wal
+
+# Data pipeline working directories (never commit raw/large datasets)
+data/raw/
+data/staging/
+data/marts/
+!data/fixtures/
+
+# Coverage / Logs / Temporary reference clones / Playwright artifacts
+coverage/
+*.log
+tmp/
+test-results/
+playwright-report/
+
+# Locally installed agent tooling and generated Worker declarations
+.agents/skills/
+.claude/
+worker-configuration.d.ts
+
+# Astro generated types
+.astro/

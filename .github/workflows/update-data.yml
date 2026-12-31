@@ -1,0 +1,173 @@
+name: Update municipal data
+
+on:
+  schedule:
+    # Tuesday 07:23 JST
+    - cron: '23 22 * * 1'
+    # First day of each month 10:41 JST
+    - cron: '41 1 1 * *'
+  workflow_dispatch:
+    inputs:
+      restore:
+        description: Expected current ID and target snapshot ID separated by a comma
+        type: string
+        default: ""
+      domain:
+        description: 'Source domain to refresh'
+        type: choice
+        options: [all, population, finance]
+        default: all
+      full_download:
+        description: 'Ignore cached HTTP validators'
+        type: boolean
+        default: false
+      test_notification:
+        description: 'Send a test Issue during preview only'
+        type: boolean
+        default: false
+      publish:
+        description: 'Publish verified changes to production'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  refresh:
+    if: github.repository == 'BotanShrimp/chikunai-city-intelligence' && github.ref == 'refs/heads/main'
+    strategy:
+      fail-fast: false
+      matrix:
+        prefecture:
+          - kanagawa
+    concurrency:
+      group: chikunai-data-${{ matrix.prefecture }}
+      cancel-in-progress: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    environment: production
+    outputs:
+      stale: ${{ steps.preview.outputs.stale || steps.publish.outputs.stale }}
+    env:
+      CHIKUNAI_PREFECTURE: ${{ matrix.prefecture }}
+      DOMAIN: ${{ github.event.schedule == '23 22 * * 1' && 'population' || github.event.schedule == '41 1 1 * *' && 'finance' || inputs.domain || 'all' }}
+    steps:
+      - name: Resolve production settings after environment activation
+        env:
+          NOTIFY: ${{ inputs.test_notification }}
+          RESTORE: ${{ inputs.restore }}
+          UNLOCK: ${{ vars.CHIKUNAI_DATA_WRITES }}
+          ENABLED: ${{ (github.event_name == 'schedule' && vars.DATA_AUTO_PUBLISH == 'true') || (github.event_name == 'workflow_dispatch' && inputs.publish && !inputs.test_notification) }}
+        run: |
+          if [[ -n "$RESTORE" ]]; then
+            [[ "$RESTORE" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8},[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$ && "$ENABLED" != true && "$UNLOCK" == true && "$NOTIFY" != true ]]
+            echo "RESTORE=$RESTORE" >> "$GITHUB_ENV"
+          fi
+          if [[ "$ENABLED" == true && "$UNLOCK" != true ]]; then
+            echo "::error::Data publication is locked"
+            exit 1
+          fi
+          echo "PUBLISH=$ENABLED" >> "$GITHUB_ENV"
+          echo "Prefecture: ${{ matrix.prefecture }} · Domain: $DOMAIN · Publish: $ENABLED" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - name: Run Python validation tests
+        run: uv run --locked pytest --ignore=pipelines/test_geography.py
+      - name: Restore public source files (actions/cache fallback when R2 archive is unset)
+        if: inputs.full_download != true && !inputs.restore && vars.CHIKUNAI_RAW_BUCKET == ''
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: data/raw
+          key: ${{ matrix.prefecture }}-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: ${{ matrix.prefecture }}-raw-v1-
+      - name: Download and validate selected datasets
+        if: ${{ !inputs.restore }}
+        env:
+          CHIKUNAI_RAW_BUCKET: ${{ vars.CHIKUNAI_RAW_BUCKET }}
+          R2_RAW_ENDPOINT: ${{ vars.R2_RAW_ENDPOINT }}
+          R2_RAW_ACCESS_KEY_ID: ${{ secrets.R2_RAW_ACCESS_KEY_ID }}
+          R2_RAW_SECRET_ACCESS_KEY: ${{ secrets.R2_RAW_SECRET_ACCESS_KEY }}
+        run: uv run --locked python -m pipelines.jobs.refresh --domain "$DOMAIN"
+      - name: Compare against public release without credentials
+        id: preview
+        if: env.PUBLISH != 'true' && !inputs.restore
+        run: .venv/bin/python -m pipelines.jobs.production --domain "$DOMAIN" --summary "$GITHUB_STEP_SUMMARY" --output "$GITHUB_OUTPUT"
+      - name: Refuse stale builds and reruns
+        if: env.PUBLISH == 'true' || env.RESTORE != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          test "$GITHUB_RUN_ATTEMPT" = 1
+          test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')" = "$GITHUB_SHA"
+      - name: Restore a verified published snapshot
+        if: env.RESTORE != ''
+        env:
+          CHIKUNAI_DATA_WRITES: ${{ vars.CHIKUNAI_DATA_WRITES }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DATA_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_DATA_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_DATA_SECRET_ACCESS_KEY }}
+        run: .venv/bin/python -m pipelines.jobs.production --restore "${RESTORE%,*}" "${RESTORE#*,}"
+      - name: Publish changed data only
+        id: publish
+        if: env.PUBLISH == 'true'
+        env:
+          CHIKUNAI_DATA_WRITES: ${{ vars.CHIKUNAI_DATA_WRITES }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DATA_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_DATA_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_DATA_SECRET_ACCESS_KEY }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing data token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}"
+          : "${R2_ACCESS_KEY_ID:?Missing R2 access key}"
+          : "${R2_SECRET_ACCESS_KEY:?Missing R2 secret key}"
+          .venv/bin/python -m pipelines.jobs.production --publish --domain "$DOMAIN" --summary "$GITHUB_STEP_SUMMARY" --output "$GITHUB_OUTPUT"
+      - name: Save verified public source files (actions/cache fallback when R2 archive is unset)
+        if: ${{ !inputs.restore && vars.CHIKUNAI_RAW_BUCKET == '' }}
+        uses: actions/cache/save@v6.1.0
+        with:
+          path: data/raw
+          key: ${{ matrix.prefecture }}-raw-v1-${{ github.run_id }}-${{ github.run_attempt }}
+
+  notify:
+    needs: refresh
+    if: >-
+      always() && github.ref == 'refs/heads/main' &&
+      (needs.refresh.result == 'failure' || needs.refresh.outputs.stale == 'true' ||
+       (needs.refresh.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.test_notification))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+    steps:
+      - name: Report failure or overdue data
+        uses: actions/github-script@v9.0.0
+        env:
+          TEST: ${{ inputs.test_notification && needs.refresh.result == 'success' && needs.refresh.outputs.stale != 'true' }}
+          RESULT: ${{ needs.refresh.result }}
+        with:
+          script: |
+            const repo = context.repo
+            const test = process.env.TEST === 'true'
+            const title = test ? '【テスト】自治体データ更新の通知確認' : process.env.RESULT === 'failure'
+              ? '自治体データ更新の失敗'
+              : '自治体データの鮮度確認'
+            const url = `${context.serverUrl}/${repo.owner}/${repo.repo}/actions/runs/${context.runId}`
+            const body = test ? `[通知テスト](${url})。本番データの変更はありません。`
+              : `[実行結果と対象分野を確認](${url})。原因を調査し、解消後にこの Issue を閉じてください。`
+            for await (const {data} of github.paginate.iterator(github.rest.issues.listForRepo,
+              {...repo, state: 'open', creator: 'github-actions[bot]', per_page: 100})) {
+              const existing = data.find(i => !i.pull_request && i.title === title)
+              if (existing) {
+                await github.rest.issues.createComment({...repo, issue_number: existing.number, body})
+                return
+              }
+            }
+            await github.rest.issues.create({...repo, title, body})

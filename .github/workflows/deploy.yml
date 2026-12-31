@@ -1,0 +1,122 @@
+name: Deploy CHIKUNAI
+on:
+  workflow_dispatch:
+    inputs:
+      expected_release:
+        description: Optional verified snapshot ID during planned maintenance
+        type: string
+        default: ""
+      bootstrap_v2:
+        description: "Replace legacy snapshot history with a new verified v2 publication (backup required)"
+        type: boolean
+        default: false
+      confirm:
+        description: Full approved main commit SHA
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  verify:
+    uses: ./.github/workflows/ci.yml
+  deploy:
+    name: Deploy CHIKUNAI to Cloudflare
+    needs: verify
+    if: >-
+      github.repository == 'BotanShrimp/chikunai-city-intelligence' &&
+      github.ref == 'refs/heads/main' &&
+      github.event_name == 'workflow_dispatch' && inputs.confirm == github.sha
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      ASTRO_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    environment: production
+    concurrency:
+      group: chikunai-production
+      cancel-in-progress: false
+    steps:
+      - name: Require explicit deployment authorization for this revision
+        env:
+          APPROVED_SHA: ${{ vars.CHIKUNAI_DEPLOY_SHA }}
+        run: test "$APPROVED_SHA" = "$GITHUB_SHA" && test "$GITHUB_RUN_ATTEMPT" = 1
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7.2.0
+        with:
+          node-version: 24
+      - uses: astral-sh/setup-uv@v10.4.2
+        with:
+          version: "0.14.0"
+      - run: uv sync --locked
+      - run: npm ci
+      - run: npm run build
+      - run: npm run check:workers
+
+      - name: Refuse stale builds and reruns
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          latest=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/main" --jq '.object.sha')
+          if [[ "$latest" != "$GITHUB_SHA" ]]; then
+            echo "::error::main has advanced. Deploy the latest commit instead."
+            exit 1
+          fi
+
+      - name: Explicit v2 cutover (after offline backup)
+        if: inputs.bootstrap_v2
+        env:
+          EXPECTED_OLD: ${{ inputs.expected_release }}
+          CHIKUNAI_DATA_WRITES: ${{ vars.CHIKUNAI_DATA_WRITES }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DATA_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_DATA_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_DATA_SECRET_ACCESS_KEY }}
+        run: |
+          [[ "$EXPECTED_OLD" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$ ]]
+          test "$CHIKUNAI_DATA_WRITES" = true
+          uv run --locked python -m pipelines.jobs.refresh --domain all
+          .venv/bin/python -m pipelines.jobs.production --bootstrap-v2 "$EXPECTED_OLD"
+
+      - name: Pin the active data release before deploying Workers
+        env:
+          PINNED: ${{ inputs.expected_release }}
+          BOOTSTRAP: ${{ inputs.bootstrap_v2 }}
+        run: |
+          rid="$PINNED"
+          if [[ "$BOOTSTRAP" == true ]]; then
+            rid=$(.venv/bin/python -c 'from pipelines.jobs.refresh import STAGING; import json; print(json.loads((STAGING / "current.json").read_bytes())["release_id"])')
+          elif [[ -z "$rid" ]]; then
+            rid=$(curl -fsS --max-time 15 https://kanagawa.chikunai.jp/yokohama/api/v1/releases/current | jq -er '.release.release_id')
+          fi
+          [[ "$rid" =~ ^[0-9]{8}T[0-9]{6}Z-[0-9a-f]{8}$ ]]
+          echo "EXPECTED_RELEASE=$rid" >> "$GITHUB_ENV"
+      - name: Verify D1 file indexes against R2 before changing either Worker
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_DATA_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_DATA_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_DATA_SECRET_ACCESS_KEY }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing data token}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing account ID}"
+          .venv/bin/python -m pipelines.jobs.production --preflight "$EXPECTED_RELEASE"
+      - name: Deploy Municipality
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          : "${CLOUDFLARE_API_TOKEN:?Missing production secret CLOUDFLARE_API_TOKEN}"
+          : "${CLOUDFLARE_ACCOUNT_ID:?Missing production variable CLOUDFLARE_ACCOUNT_ID}"
+          node_modules/.bin/wrangler deploy --config apps/municipality/dist/server/candidate.json
+      - name: Verify Municipality before Portal
+        run: node scripts/check-production.mjs city
+      - name: Deploy Portal
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: node_modules/.bin/wrangler deploy --config apps/portal/dist/server/candidate.json
+
+      - name: Verify public sites and active data release
+        run: node scripts/check-production.mjs both

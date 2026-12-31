@@ -1,0 +1,505 @@
+---
+import { RegionalBrand } from "./analysis/components/RegionalBrand";
+import { env } from "cloudflare:workers";
+import { portalHost } from "@chikunai/domain";
+import { directory } from "./server/directory";
+interface Props {
+  prefecture: NonNullable<App.Locals["prefecture"]>;
+}
+const { prefecture } = Astro.props;
+const illustrations = import.meta.glob<string>("../../../municipalities/*/portal/hero.svg", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
+const hero = illustrations[`../../../municipalities/${prefecture.region.slug}/portal/hero.svg`];
+const { officialStatistics, directorySource } = prefecture.portal ?? {};
+const name = prefecture.region.name_ja;
+const rows = await directory(prefecture, Astro.request, env);
+const count = (status: string) => rows.filter((r) => r.status === status).length;
+const topics = [
+  ["population", "人口・世帯"],
+  ["finance", "財政"],
+] as const;
+const statuses = ["公開済み", "登録済み", "未対応", "確認できません"];
+const unknown = count("確認できません");
+const registered = rows.filter((r) => r.registered).length;
+const local = env.LOCAL_PREVIEW === "1";
+const comparisons = rows.filter((r) => r.href && r.features.includes("regionComparison"));
+const types = [...new Set(rows.map((r) => r.name.slice(-1)))];
+Astro.response.headers.set("Cache-Control", "private, no-store");
+---
+
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" /><meta name="viewport" content="width=device-width,initial-scale=1" />
+    <meta name="robots" content="noindex" /><link rel="icon" href="/favicon.svg" />
+    <title>{name + "の市町村と統計の公開状況 | CHIKUNAI"}</title>
+  </head>
+  <body class="directory-page">
+    <div class="pref">
+      <header class="site-header static-header">
+        <div class="header-inner">
+          <RegionalBrand
+            href={local ? "http://www.localhost:4391/" : "https://" + portalHost + "/"}
+            label="CHIKUNAI"
+          />
+          <nav aria-label="メイン">
+            <a href="#cities">市町村を探す</a><a href="#more">県の統計・比較</a>
+          </nav>
+        </div>
+      </header>
+      <main>
+        <section class="hero">
+          <div class="region-wrap horizon">
+            <div class="intro">
+              <div class="eyebrow">{prefecture.region.slug.toUpperCase()}　/　地域別データ</div>
+              <h1>{name}</h1><p>県内{rows.length}市町村の統計と公開状況を検索</p>
+            </div>
+            {hero && <img class="sea" src={hero} alt="" />}
+          </div>
+        </section>
+        <div class="region-wrap">
+          <section class="stats" aria-label="対応状況">
+            {
+              [
+                ["台帳登録", registered],
+                ["統計公開", count("公開済み")],
+                ...topics.map(([key, label]) => [
+                  label,
+                  rows.filter((r) => r.features.includes(key)).length,
+                ]),
+              ].map(([label, n]) => (
+                <div>
+                  <>
+                    <span>{label}</span>
+                    <strong>{n}</strong>
+                  </>{" "}
+                  市町村
+                </div>
+              ))
+            }
+          </section>
+          {
+            unknown > 0 && (
+              <p class="warning">
+                現在、{unknown}
+                市町村の公開状況を確認できません。公開数には確認できた分だけを表示しています。
+              </p>
+            )
+          }
+          <section id="cities">
+            <h2>市町村を探す</h2>
+            <form role="search" class="filters" hidden>
+              <label
+                >市町村名・団体コード<input
+                  type="search"
+                  placeholder="市町村名または団体コード"
+                  name="q"
+                /></label
+              >
+              <label
+                >種別<select name="type"
+                  ><option value="">すべて</option>{types.map((t) => <option>{t}</option>)}</select
+                ></label
+              >
+              <label
+                >公開状況<select name="status"
+                  ><option value="">すべて</option>{
+                    statuses
+                      .filter((s) => s !== "確認できません" || unknown)
+                      .map((s) => <option>{s}</option>)
+                  }</select
+                ></label
+              >
+              <label
+                >公開テーマ<select name="topic"
+                  ><option value="">すべて</option>{
+                    topics.map(([key, label]) => <option value={key}>{label}</option>)
+                  }</select
+                ></label
+              >
+              <button type="reset">条件をクリア</button>
+            </form>
+            <p class="legend">
+              公開済みは統計を閲覧できます。登録済みは台帳に登録され、統計は未公開です。未対応は台帳への登録前です。
+            </p>
+            <p role="status" class="result">{rows.length}件を表示</p>
+            <ul class="gridlist">
+              {
+                rows.map((r) => (
+                  <li
+                    data-key={r.name + " " + r.code + " " + r.kana}
+                    data-type={r.name.slice(-1)}
+                    data-state={r.status}
+                    data-topics={r.features.join(" ")}
+                  >
+                    <div class="line">
+                      {r.href ? (
+                        <a class="city" href={r.href}>
+                          {r.name} <span aria-hidden="true">→</span>
+                        </a>
+                      ) : (
+                        <strong>{r.name}</strong>
+                      )}
+                      <span class="badge">{r.status}</span>
+                    </div>
+                    <div class="sub">
+                      <span>{r.code}</span>
+                      {topics.map(
+                        ([key, label]) =>
+                          r.href &&
+                          r.features.includes(key) && <a href={r.href + key + "/"}>{label}</a>,
+                      )}
+                    </div>
+                  </li>
+                ))
+              }
+            </ul>
+          </section>
+          <section id="more">
+            <h2>県の統計と自治体間比較</h2>
+            <div class="guides">
+              <article>
+                <small>準備中</small><h3>{name}の統計</h3>
+                <p>県全体の人口や県の財政を扱います。市町村別の統計とは集計範囲が異なります。</p>
+                {
+                  officialStatistics && (
+                    <a href={officialStatistics.url}>
+                      県公式「{officialStatistics.title}」を見る ↗
+                    </a>
+                  )
+                }
+              </article>
+              <article>
+                <small>準備中</small><h3>市町村を比較する</h3>
+                <p>
+                  同じ時点・定義で比べられる指標を準備しています。現在、県内の自治体間比較は未公開です。
+                </p>
+                {
+                  comparisons.map((comparison) => (
+                    <p>
+                      <a href={comparison.href + "regions/compare/"}>
+                        {comparison.name}内の行政区を比較する →
+                      </a>
+                    </p>
+                  ))
+                }
+              </article>
+            </div>
+          </section>
+        </div>
+      </main>
+      <footer class="region-footer">
+        <div class="region-wrap">
+          {
+            directorySource && (
+              <p>
+                市町村名・団体コードの出典　
+                <a href={directorySource.url}>{directorySource.title}</a>
+              </p>
+            )
+          }
+          <p>
+            CHIKUNAI は独立したオープンソースプロジェクトです。自治体の公式サイトではありません。
+          </p>
+        </div>
+      </footer>
+    </div>
+    <script>
+      const form = document.querySelector<HTMLFormElement>(".pref .filters");
+      if (form) {
+        const cards = [...document.querySelectorAll<HTMLElement>(".gridlist li")];
+        const result = document.querySelector<HTMLElement>(".pref .result")!;
+        const normalize = (value: string) =>
+          value
+            .normalize("NFKC")
+            .replace(/ヶ/g, "が")
+            .replace(/[ァ-ヶ]/g, (c) => String.fromCharCode(c.charCodeAt(0) - 96))
+            .trim();
+        const update = () => {
+          const data = new FormData(form);
+          const field = (key: string) => String(data.get(key) ?? "");
+          const q = normalize(field("q"));
+          let n = 0;
+          for (const card of cards) {
+            const d = card.dataset;
+            card.hidden = !(
+              normalize(d.key!).includes(q) &&
+              (!field("type") || d.type === field("type")) &&
+              (!field("status") || d.state === field("status")) &&
+              (!field("topic") || d.topics?.split(" ").includes(field("topic")))
+            );
+            if (!card.hidden) n++;
+          }
+          result.textContent = n
+            ? n + "件を表示"
+            : "該当する市町村がありません。検索条件を変更してください。";
+        };
+        form.hidden = false;
+        form.addEventListener("input", update);
+        form.addEventListener("submit", (e) => {
+          e.preventDefault();
+          update();
+        });
+        form.addEventListener("reset", () => requestAnimationFrame(update));
+        update();
+      }
+    </script>
+  </body>
+</html>
+<style>
+  .pref {
+    min-height: 100vh;
+    color: var(--ink);
+  }
+  main {
+    max-width: none;
+    padding: 0;
+    margin: 0;
+  }
+  .line,
+  .sub,
+  .horizon {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  main a {
+    color: var(--harbor);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+    font-weight: 650;
+  }
+  nav a,
+  .city {
+    text-decoration: none;
+  }
+  a:hover {
+    text-decoration: underline;
+  }
+  .hero {
+    background: #e7f1fa;
+  }
+  .horizon {
+    align-items: flex-end;
+  }
+  .intro {
+    padding: 40px 0 36px;
+  }
+  .eyebrow {
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--harbor);
+    font-weight: 750;
+  }
+  .sea {
+    display: block;
+    width: 44%;
+    max-height: 190px;
+  }
+  .pref h1 {
+    font-size: clamp(36px, 5vw, 56px);
+    margin: 5px 0;
+    font-weight: 800;
+    line-height: 1.3;
+  }
+  .pref p {
+    margin: 0;
+    line-height: 1.75;
+  }
+  .stats,
+  .gridlist,
+  .guides,
+  .filters:not([hidden]) {
+    display: grid;
+    gap: 14px;
+  }
+  .stats {
+    grid-template-columns: repeat(4, 1fr);
+    padding: 24px 0;
+    background: white;
+    border: 1px solid #d6e3eb;
+    border-radius: 14px;
+    margin: 24px 0;
+  }
+  .stats div {
+    padding-left: clamp(14px, 3vw, 40px);
+    font-size: 13px;
+    color: #466277;
+    border-left: 1px solid #d6e3eb;
+  }
+  .stats div:first-child {
+    border: none;
+  }
+  .stats span {
+    display: block;
+    font-size: 14px;
+  }
+  .stats strong {
+    font-size: 30px;
+    color: var(--color-civic-navy);
+    font-weight: 750;
+  }
+  .pref h2 {
+    font-size: 24px;
+    font-weight: 750;
+    margin: 36px 0 16px;
+  }
+  .filters:not([hidden]) {
+    grid-template-columns: 2fr 1fr 1.3fr 1fr auto;
+    align-items: end;
+  }
+  label,
+  button {
+    font-weight: 650;
+    font-size: 14px;
+    min-width: 0;
+  }
+  input,
+  select {
+    width: 100%;
+    display: block;
+    margin-top: 5px;
+    background: white;
+    border: 1px solid #91abbc;
+    border-radius: 7px;
+    padding: 0 10px;
+    height: 46px;
+    font-size: 16px;
+    font-weight: 400;
+    color: #14365d;
+  }
+  .pref button {
+    height: 46px;
+    background: var(--harbor);
+    border-radius: 7px;
+    color: white;
+    padding: 0 15px;
+    cursor: pointer;
+  }
+  .pref .legend {
+    color: var(--subtle);
+    font-size: 14px;
+    margin: 15px 0;
+  }
+  .pref .result {
+    font-weight: 700;
+    margin-bottom: 12px;
+  }
+  .gridlist {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    list-style: none;
+    padding: 0;
+  }
+  .gridlist li,
+  .guides article {
+    padding: 18px;
+    background: white;
+    border: 1px solid var(--color-civic-border);
+    border-radius: 14px;
+  }
+  .gridlist [data-state="公開済み"] {
+    border-color: var(--harbor);
+  }
+  .line {
+    font-size: 18px;
+    font-weight: 700;
+    flex-wrap: wrap;
+  }
+  .badge,
+  .guides small {
+    background: #eaf0f5;
+    color: var(--subtle);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+  [data-state="公開済み"] .badge {
+    background: #d6f5e9;
+    color: #076250;
+  }
+  [data-state="登録済み"] .badge {
+    background: #def0ff;
+    color: #15567e;
+  }
+  .sub {
+    margin-top: 12px;
+    color: var(--subtle);
+    font-size: 14px;
+    flex-wrap: wrap;
+  }
+  .sub span {
+    margin-right: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  .guides {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .guides h3 {
+    margin-top: 12px;
+    font-size: 19px;
+    font-weight: 700;
+  }
+  .guides p {
+    margin-bottom: 12px;
+  }
+  .warning {
+    color: #874900;
+  }
+  @media (max-width: 940px) {
+    .gridlist {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    .filters:not([hidden]) {
+      grid-template-columns: 1fr 1fr;
+    }
+    .filters label:first-child {
+      grid-column: 1/-1;
+    }
+  }
+  @media (max-width: 650px) {
+    nav {
+      gap: 14px;
+      font-size: 13px;
+    }
+    .horizon {
+      display: block;
+    }
+    .intro {
+      padding: 24px 0;
+    }
+    .horizon:has(.sea) .intro {
+      padding-bottom: 0;
+    }
+    .sea {
+      width: 75%;
+      margin-left: auto;
+    }
+    .stats {
+      grid-template-columns: 1fr 1fr;
+      padding: 14px 0;
+    }
+    .stats div:nth-child(3) {
+      border: none;
+    }
+    .gridlist,
+    .guides {
+      grid-template-columns: 1fr;
+    }
+    .pref h2 {
+      font-size: 21px;
+    }
+    .pref h1 {
+      font-size: 36px;
+    }
+    .pref .legend {
+      font-size: 13px;
+    }
+    .pref select {
+      padding: 0 5px;
+    }
+  }
+</style>

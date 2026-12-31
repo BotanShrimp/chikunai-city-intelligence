@@ -1,0 +1,29 @@
+{
+  "name": "chikunai-municipality-local",
+  "main": "./worker.ts",
+  "workers_dev": false,
+  "ratelimits": [
+    { "name": "READ_LIMIT", "namespace_id": "141002", "simple": { "limit": 1000, "period": 60 } },
+  ],
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "run_worker_first": true,
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "chikunai-local",
+      "database_id": "chikunai-local",
+      "migrations_dir": "../../migrations",
+    },
+  ],
+  "r2_buckets": [
+    {
+      "binding": "DATA_BUCKET",
+      "bucket_name": "chikunai-local",
+    },
+  ],
+}

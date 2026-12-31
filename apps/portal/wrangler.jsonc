@@ -1,0 +1,12 @@
+{
+  "name": "chikunai-portal-local",
+  "main": "./worker.ts",
+  "workers_dev": false,
+  "compatibility_date": "2026-12-16",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "binding": "ASSETS",
+    "directory": "./dist/client",
+    "run_worker_first": true,
+  },
+}

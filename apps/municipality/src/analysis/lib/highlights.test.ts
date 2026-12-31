@@ -1,0 +1,196 @@
+import { describe, expect, it } from "vitest";
+import { computeDataHighlights } from "./highlights";
+import type {
+  FinanceOrdinaryAccountPayload,
+  PopulationAgeWardPayload,
+  PopulationWardMonthlyPayload,
+} from "./api";
+
+describe("computeDataHighlights", () => {
+  it("computes neutral descriptive statistics with deep-links", () => {
+    const wardMonthly: PopulationWardMonthlyPayload = {
+      dataset_id: "pop_monthly",
+      release_id: "2026-12-20",
+      generated_at: "2026-12-20T00:00:00Z",
+      source_name: "test",
+      source_url: "https://example.com",
+      source_last_updated: "2026-12-01",
+      license_id: "CC-BY-4.0",
+      license_url: "https://creativecommons.org/licenses/by/4.0/",
+      geography_level: "ward",
+      period: "2025-10-01..2026-10-01",
+      latest_date: "2026-10-01",
+      file_count: 1,
+      unit: {
+        population: "人",
+        households: "世帯",
+        area_km2: "km2",
+        density_per_km2: "人/km2",
+      },
+      limitations: [],
+      dates: ["2026-10-01"],
+      latest_summary: [
+        {
+          geography_code: "141003",
+          geography_name: "横浜市",
+          geography_name_en: "Yokohama",
+          is_city: true,
+          display_order: 0,
+          area_km2: 438,
+          households: 1800000,
+          population_total: 3770000,
+          population_male: 1870000,
+          population_female: 1900000,
+          persons_per_household: 2.09,
+          density_per_km2: 8600,
+          mom_household_change: 100,
+          mom_population_change: 200,
+          prev_year_date: "2025-10-01",
+          yoy_population_change: 1000,
+          yoy_population_change_pct: 0.03,
+        },
+        {
+          geography_code: "141097",
+          geography_name: "港北区",
+          geography_name_en: "Kohoku",
+          is_city: false,
+          display_order: 1,
+          area_km2: 31,
+          households: 170000,
+          population_total: 365000,
+          population_male: 180000,
+          population_female: 185000,
+          persons_per_household: 2.15,
+          density_per_km2: 11700,
+          mom_household_change: 50,
+          mom_population_change: 80,
+          prev_year_date: "2025-10-01",
+          yoy_population_change: 1200,
+          yoy_population_change_pct: 0.33,
+        },
+        {
+          geography_code: "141038",
+          geography_name: "西区",
+          geography_name_en: "Nishi",
+          is_city: false,
+          display_order: 2,
+          area_km2: 7,
+          households: 55000,
+          population_total: 105000,
+          population_male: 52000,
+          population_female: 53000,
+          persons_per_household: 1.91,
+          density_per_km2: 15000,
+          mom_household_change: 10,
+          mom_population_change: -20,
+          prev_year_date: "2025-10-01",
+          yoy_population_change: -100,
+          yoy_population_change_pct: -0.1,
+        },
+      ],
+      series_by_geography: [],
+    };
+
+    const ageWard: PopulationAgeWardPayload = {
+      dataset_id: "pop_age",
+      release_id: "2026-12-20",
+      generated_at: "2026-12-20T00:00:00Z",
+      source_name: "test",
+      source_url: "https://example.com",
+      source_last_updated: "2026-01-28",
+      license_id: "CC-BY-4.0",
+      license_url: "https://creativecommons.org/licenses/by/4.0/",
+      geography_level: "ward",
+      period: "2026-01-01..2026-01-01",
+      latest_date: "2026-01-01",
+      latest_is_provisional: true,
+      latest_census_base_year: 2020,
+      file_count: 1,
+      unit: { population: "人", rate: "%" },
+      aging_rate_definition: "65+ / known",
+      limitations: [],
+      annual_series: [
+        {
+          year: 2026,
+          reference_date: "2026-01-01",
+          geography_code: "141097",
+          geography_name: "港北区",
+          is_city: false,
+          is_provisional: true,
+          census_base_year: 2020,
+          total_reported: 365000,
+          unknown_age: 10000,
+          known_age_total: 355000,
+          age_0_14: 45000,
+          age_15_64: 240000,
+          age_65_plus: 70000,
+          age_75_plus: 35000,
+          young_rate_pct: 12.68,
+          working_rate_pct: 67.61,
+          aging_rate_pct: 19.72,
+          unknown_age_share_pct: 2.74,
+        },
+        {
+          year: 2026,
+          reference_date: "2026-01-01",
+          geography_code: "141143",
+          geography_name: "栄区",
+          is_city: false,
+          is_provisional: true,
+          census_base_year: 2020,
+          total_reported: 118000,
+          unknown_age: 2000,
+          known_age_total: 116000,
+          age_0_14: 11000,
+          age_15_64: 66000,
+          age_65_plus: 39000,
+          age_75_plus: 22000,
+          young_rate_pct: 9.48,
+          working_rate_pct: 56.9,
+          aging_rate_pct: 33.62,
+          unknown_age_share_pct: 1.69,
+        },
+      ],
+      pyramid_latest_city: [],
+    };
+
+    const finOrdinary: FinanceOrdinaryAccountPayload = {
+      dataset_id: "fin_ord",
+      release_id: "2026-12-20",
+      generated_at: "2026-12-20T00:00:00Z",
+      accounting_scope: "ordinary",
+      source_name: "test",
+      source_url: "https://example.com",
+      source_last_updated: "2026-12-01",
+      license_id: "CC-BY-4.0",
+      license_url: "https://creativecommons.org/licenses/by/4.0/",
+      geography_level: "city",
+      period: "FY1998..FY2025",
+      latest_fiscal_year: 2025,
+      unit: "千円",
+      sankey_policy: "no sankey",
+      limitations: [],
+      annual_totals: [
+        { fiscal_year: 1998, revenue_total: 1000, expenditure_total: 1000, balance: 0 },
+        { fiscal_year: 2025, revenue_total: 2000, expenditure_total: 2000, balance: 0 },
+      ],
+      revenue_by_year: {},
+      expenditure_purpose_by_year: {},
+      expenditure_nature_by_year: {
+        "1998": [{ category: "扶助費", amount_thousand_yen: 100 }],
+        "2025": [{ category: "扶助費", amount_thousand_yen: 600 }],
+      },
+    };
+
+    const highlights = computeDataHighlights({ wardMonthly, ageWard, finOrdinary });
+    expect(highlights).toHaveLength(4);
+    expect(highlights[0].category).toBe("人口・2区");
+    expect(highlights[1].detail).toContain("2区");
+    expect(highlights[2].category).not.toContain("18区");
+    expect(highlights[0].href).toBe("/regions/compare/?metric=population");
+    expect(highlights[1].href).toBe("/regions/compare/?metric=yoy_pct");
+    expect(highlights[2].note).toContain("暫定値");
+    expect(highlights[3].value).toBe("10.0% → 30.0%");
+    expect(highlights[3].detail).toContain("+20.0 ポイント");
+  });
+});

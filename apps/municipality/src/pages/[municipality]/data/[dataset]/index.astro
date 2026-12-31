@@ -1,0 +1,17 @@
+---
+import MunicipalityLayout from "../../../../layouts/MunicipalityLayout.astro";
+
+const model = Astro.locals.snapshot;
+if (!model) return new Response(null, { status: 404 });
+---
+
+<!doctype html>
+<MunicipalityLayout model={model}>
+  <section class="space-y-4">
+    <h1 id="main-heading" class="text-2xl font-bold text-[#14365d]">{model.title}</h1>
+    <p class="text-sm text-slate-700">
+      このデータセットの原資料・利用条件・版別 JSON
+      ファイルは下の「出典とダウンロード」から確認できます。
+    </p>
+  </section>
+</MunicipalityLayout>

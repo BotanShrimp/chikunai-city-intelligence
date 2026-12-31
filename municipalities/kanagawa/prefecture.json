@@ -1,0 +1,15 @@
+{
+  "geographyId": "jp-140007",
+  "hostname": "kanagawa.chikunai.jp",
+  "municipalities": ["jp-141003"],
+  "portal": {
+    "officialStatistics": {
+      "title": "神奈川の統計",
+      "url": "https://www.pref.kanagawa.jp/docs/x6z/tc10/kanagawanotoukei.html"
+    },
+    "directorySource": {
+      "title": "J-LIS「神奈川県内市町村」",
+      "url": "https://www.j-lis.go.jp/spd/code-address/kantou/cms_13514181.html"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "private": true,
+  "type": "module",
+  "name": "@chikunai/portal",
+  "version": "0.0.0",
+  "scripts": {
+    "prebuild": "cd ../.. && node scripts/municipalities.mjs --check",
+    "build": "node ../../scripts/validate.mjs && astro build",
+    "check": "astro check",
+    "preview": "wrangler dev --local --config dist/server/wrangler.json --persist-to \"$PWD/.wrangler/state\" --port 4391 --var LOCAL_PREVIEW:1"
+  },
+  "dependencies": {
+    "@chikunai/domain": "*",
+    "@chikunai/ui": "*",
+    "astro": "7.5.4",
+    "@astrojs/cloudflare": "14.4.11"
+  }
+}

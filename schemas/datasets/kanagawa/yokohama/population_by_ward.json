@@ -1,0 +1,90 @@
+{
+  "registry_group_id": "population_by_ward",
+  "domain": "population",
+  "verified_at": "2026-12-20",
+  "datasets": [
+    {
+      "dataset_id": "yokohama_population_household_annual_city",
+      "theme_id": "D01/D03",
+      "priority": "P0",
+      "dataset_name_ja": "人口と世帯数の推移（横浜市全域・年次）",
+      "dataset_name_en": "Yokohama City Long-Term Population and Households Trend (Annual)",
+      "status": "verified",
+      "publisher": "横浜市 政策経営局 統計情報課",
+      "portal_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-setai-suii.html",
+      "resource_url_pattern": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-setai-suii.files/jinkosetai-sui.csv",
+      "sample_verified_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-setai-suii.files/jinkosetai-sui.csv",
+      "format": "csv",
+      "encoding": "utf-8-sig",
+      "license_id": "CC-BY-4.0",
+      "license_name": "クリエイティブ・コモンズ 表示 4.0 国際",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+      "redistribution_allowed": true,
+      "transformation_allowed": true,
+      "attribution_text_ja": "出典：横浜市「人口と世帯数の推移」（https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-setai-suii.html）を加工して作成（CC BY 4.0）",
+      "geography_level": ["city"],
+      "period_type": "point_in_time_annual",
+      "available_period": "1889-01-01..2026-01-01",
+      "update_cadence": "年次（各年1月1日現在）",
+      "source_last_updated": "2026-04-30",
+      "unit": "人 / 世帯",
+      "columns_verified": [
+        "年（和暦）",
+        "年（西暦）",
+        "世帯数［世帯］",
+        "人口［人］"
+      ],
+      "definition_ja": "明治22年（1889年）市制施行以降の横浜市全域における各年1月1日現在の人口および世帯数の長期推移データ。",
+      "known_limitations": [
+        "横浜市全域の集計値であり、行政区別の内訳および年齢別内訳は含まれない。",
+        "1889年以降の市域拡張（周辺町村の編入）や時代ごとの調査基準変遷を含む歴史的系列であるため、長期比較時は市域変遷の注記が必要。"
+      ]
+    },
+    {
+      "dataset_id": "yokohama_population_household_monthly_ward",
+      "theme_id": "D01/D03",
+      "priority": "P0",
+      "dataset_name_ja": "男女別人口及び世帯数－行政区（推計人口・月次）",
+      "dataset_name_en": "Estimated Population by Sex and Households by Ward (Monthly)",
+      "status": "verified",
+      "publisher": "横浜市 政策経営局 統計情報課",
+      "portal_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.html",
+      "resource_url_pattern": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.files/e1yokohama{YYMM}.csv",
+      "sample_verified_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.files/e1yokohama2612.csv",
+      "format": "csv",
+      "encoding": "utf-8-sig",
+      "license_id": "CC-BY-4.0",
+      "license_name": "クリエイティブ・コモンズ 表示 4.0 国際",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+      "redistribution_allowed": true,
+      "transformation_allowed": true,
+      "attribution_text_ja": "出典：横浜市「男女別人口及び世帯数－行政区」（https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.html）を加工して作成（CC BY 4.0）",
+      "geography_level": ["city", "ward"],
+      "period_type": "point_in_time_monthly",
+      "available_period": "2014-06-01..2026-12-01",
+      "update_cadence": "月次（毎月1日現在）",
+      "source_last_updated": "2026-12-07",
+      "unit": "人 / 世帯 / 平方キロメートル",
+      "columns_verified": [
+        "年月日",
+        "全国地方公共団体コード",
+        "市区名",
+        "面積［平方キロメートル］",
+        "世帯数［世帯］",
+        "人口総数［人］",
+        "男［人］",
+        "女［人］",
+        "１世帯当たり人員［人］",
+        "人口密度［人／平方キロメートル］",
+        "届出による前月比増減の世帯数［世帯］",
+        "届出による前月比増減の人口［人］"
+      ],
+      "definition_ja": "国勢調査結果を基礎とし、住民基本台帳法及び戸籍法の定める出生・死亡・転出入等の増減を加減して算出した毎月1日現在の推計人口および世帯数（横浜市計＋全18区、6桁全国地方公共団体コード付き）。",
+      "known_limitations": [
+        "国勢調査基準の「推計人口」であり、「住民基本台帳登録人口」とは一致しない（別指標として扱うこと）。",
+        "2025年10月〜2026年9月分は令和7年（2025年）国勢調査確定値を基礎として遡及改定済（2026年10月7日更新）。国勢調査実施年（5年ごと）の10月前後で基準改定による段差が生じ得る。",
+        "過去ファイル（例：2014年6月 e1yokohama1406.csv）では列見出しの括弧が半角 `[人]` かつ日付形式が `YYYY-MM-DD` である一方、最新ファイル（2026年12月 e1yokohama2612.csv）では全角 `［人］` かつ日付形式が `YYYY/M/D` であるため、正規化処理で両方に対応する必要がある。"
+      ]
+    }
+  ]
+}

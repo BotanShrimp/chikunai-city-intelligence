@@ -1,0 +1,14 @@
+---
+import MunicipalityLayout from "../../../layouts/MunicipalityLayout.astro";
+import RegionProfileIsland from "../../../islands/RegionProfileIsland";
+import { municipalityContext } from "../../../analysis/lib/municipality";
+
+const model = Astro.locals.snapshot;
+if (!model) return new Response(null, { status: 404 });
+const city = { ...municipalityContext(Astro.locals.site), features: model.features };
+---
+
+<!doctype html>
+<MunicipalityLayout model={model}>
+  <RegionProfileIsland client:load city={city} version={model.snapshot || undefined} />
+</MunicipalityLayout>

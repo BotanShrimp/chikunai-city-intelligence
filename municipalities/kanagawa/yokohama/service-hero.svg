@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg"
+  viewBox="0 0 360 174"
+  fill="none"
+  stroke="#88ccff"
+  stroke-width="2"
+>
+  <circle cx="251" cy="80" r="68" stroke="none" fill="#ffce86" />
+  <path
+    d="M0 147H94V88H115V147H132L142 29H150V15H166V29H174L185 147H202V100H223V147H242Q287 99 288 44Q314 83 309 147H360"
+    fill="#102e49"
+  />
+  <path d="M3 157H259M78 168H351M39 147L59 99L79 147M22 99H96M59 62V136M33 73L85 125M33 125L85 73" />
+  <circle cx="59" cy="99" r="37" />
+</svg>

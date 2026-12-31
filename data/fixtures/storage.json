@@ -1,0 +1,5 @@
+{
+  "population": {"path":"population/monthly.json","role":"monthly","sample":{"dates":["2026-01-01"],"population":[123],"households":[50]}},
+  "finance": {"path":"finance/general.json","role":"general"},
+  "versions": ["20260101T000000Z-aaaaaaaa","20260201T000000Z-bbbbbbbb","20260301T000000Z-cccccccc","20260401T000000Z-dddddddd"]
+}

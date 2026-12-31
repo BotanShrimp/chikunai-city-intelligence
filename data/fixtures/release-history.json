@@ -1,0 +1,12 @@
+[{
+  "release_id": "2026-12-20",
+  "previous": "2026-12-19",
+  "generated_at": "2026-12-20T00:00:00Z",
+  "changes": [{
+    "path": "population/population_ward_monthly.json",
+    "before": "2014-06-01..2026-11-01",
+    "after": "2014-06-01..2026-12-01",
+    "files_changed": 1,
+    "row_delta": 19
+  }]
+}]

@@ -1,0 +1,14 @@
+{
+  "monthly": {
+    "year": 2025,
+    "since": "2025-10-01",
+    "verifiedThrough": "2026-12-01",
+    "source": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.html"
+  },
+  "age": [
+    {"from": 2014, "through": 2015, "year": 2010, "provisional": false},
+    {"from": 2016, "through": 2020, "year": 2015, "provisional": false},
+    {"from": 2021, "through": 2025, "year": 2020, "provisional": false},
+    {"from": 2026, "through": 2026, "year": 2020, "provisional": true}
+  ]
+}
