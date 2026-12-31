@@ -22,7 +22,7 @@ for (const [app, target] of Object.entries(targets)) {
   assert.equal(target.name, city ? "chikunai-city-worker" : "chikunai-portal-worker");
   assert.deepEqual(
     target.routes,
-    (city ? [...sites.map((s) => s.hostname), "kanagawa.chikunai.jp"] : [portalHost]).map(
+    (city ? ["kanagawa.chikunai.jp"] : [portalHost]).map(
       (pattern) => ({
         pattern,
         custom_domain: true,
