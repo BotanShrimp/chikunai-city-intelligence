@@ -121,6 +121,9 @@ def fetch_resource(
                 cached = None
                 validators.clear()
             if cached and not refresh:
+                if cache_path and not cache_path.is_files():
+                    cache_path.parent.mkdir(parents=True, exist_ok=True)
+                    cache_path.write_bytes(cached.content)
                 return cached
 
     if os.environ.get("CHIKUNAI_OFFLINE") == "1":
@@ -135,6 +138,9 @@ def fetch_resource(
                 response = client.get(url, headers=validators)
                 if response.status_code == 304 and cached and validators:
                     print(f"HTTP 304: {cache_path.name}")
+                    if cache_path and not cache_path.is_file():
+                        cache_path.parent.mkdir(parents=True, exist_ok=True)
+                        cache_path.write_bytes(cached.content)
                     return cached
                 if response.status_code == 412 and validators:
                     validators.clear()
