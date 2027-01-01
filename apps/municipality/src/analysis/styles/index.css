@@ -1,5 +1,5 @@
 @import "tailwindcss" source(none);
-@source "../";
+@source "../../";
 
 :root {
   --color-civic-navy: #14365d;
