@@ -1,6 +1,6 @@
 # ADR 0010　Astro Islands 化と非公開 R2 原本アーカイブ
 
-**状態　採用（Phase 1〜4 でローカル実装・検証）。** [ADR 0005](0005-astro-react.md)・[ADR 0007](0007-prefecture-routing.md)・[ADR 0009](0009-regional-development.md) を更新・補強する。
+**状態　採用。** [ADR 0005](0005-astro-react.md)・[ADR 0007](0007-prefecture-routing.md)・[ADR 0009](0009-regional-development.md) を更新・補強する。
 
 ## 背景
 

@@ -1,6 +1,6 @@
 # ADR 0009　都道府県別の開発分担と資料取得
 
-**状態　採用（Phase 2で県別登録・横浜市の取得処理を分離）。** [ADR 0004](0004-shared-geography.md)の取得処理と[ADR 0006](0006-municipality-publication.md)の公開処理の境界を定める。
+**状態　採用。** [ADR 0004](0004-shared-geography.md)の取得処理と[ADR 0006](0006-municipality-publication.md)の公開処理の境界を定める。
 
 ## 背景
 
@@ -8,12 +8,12 @@
 
 ## 配置と依存方向
 
-| 配置案 | 担当する処理 |
-|---|---|
-| `municipalities/<県>/prefecture.json`、`portal/` | 県ID、許可ホスト、県ポータルの表示設定 |
-| `municipalities/<県>/prefecture/`、`municipalities/<県>/<自治体>/` | 県自身または市区町村の系列、機能、独自画面、本文、テスト |
-| `schemas/datasets/<県>/`、`schemas/datasets/national/` | 出典、利用条件、対象地域、必須系列、資料固有の検証規則 |
-| `pipelines/sources/national/`、`pipelines/sources/<県>/shared/` | 全国共通・県内共通資料の取得と地域別の切り出し |
+| 配置案                                                                   | 担当する処理                                               |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `municipalities/<県>/prefecture.json`、`portal/`                         | 県ID、許可ホスト、県ポータルの表示設定                     |
+| `municipalities/<県>/prefecture/`、`municipalities/<県>/<自治体>/`       | 県自身または市区町村の系列、機能、独自画面、本文、テスト   |
+| `schemas/datasets/<県>/`、`schemas/datasets/national/`                   | 出典、利用条件、対象地域、必須系列、資料固有の検証規則     |
+| `pipelines/sources/national/`、`pipelines/sources/<県>/shared/`          | 全国共通・県内共通資料の取得と地域別の切り出し             |
 | `pipelines/sources/<県>/prefecture/`、`pipelines/sources/<県>/<自治体>/` | 県自身・個別自治体の資料探索、解析、列変換、固有の整合検査 |
 
 ページ定義・SEO・データセット表示は共通化し、自治体ごとの登録情報と公開マニフェストから生成する。横浜市の取得処理と集計は `pipelines/sources/kanagawa/yokohama/` に置く。地域モジュールは共通契約に依存し、他県の実装やアプリ内部を直接参照しない。共通アプリは県別の明示的な登録情報をビルド時に統合し、重複・未知の機能・未登録の拡張を拒否する。配置だけで自動公開しない。共通の登録ファイルに自治体別の手書き分岐を増やさない。

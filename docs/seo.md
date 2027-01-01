@@ -12,13 +12,13 @@
 
 ## 都道府県別URL
 
-[ADR 0007](decisions/0007-prefecture-routing.md)に従い、正規経路のcanonical、OGP、JSON-LD、サイトマップ、Markdownの引用先とAI案内を `https://kanagawa.chikunai.jp/yokohama/` 配下に統一する。市全体のプロフィールはトップに含め、サイトマップは32件。県トップの登録一覧には `noindex` を指定する。画面内リンク、API取得とダウンロードは閲覧中の地域パスを維持する。[新旧URLの検証](../tests/release/prefecture.spec.ts)で確認する。
+[ADR 0007](decisions/0007-prefecture-routing.md)に従い、正規経路のcanonical、OGP、JSON-LD、サイトマップ、Markdownの引用先とAI案内を `https://kanagawa.chikunai.jp/yokohama/` 配下に統一する。市全体のプロフィールはトップに含め、サイトマップは32件。県トップの登録一覧には `noindex` を指定する。画面内リンク、API取得とダウンロードは閲覧中の地域パスを維持する。[都道府県別URLの検証](../tests/release/prefecture.spec.ts)で確認する。
 
 ## 公開前後の確認
 
 1. JavaScriptを無効にして初期本文と出典を確認する。ページソースでtitle、description、canonical、OGP、JSON-LDのURLと内容を照合する。
 2. [robots.txt](https://kanagawa.chikunai.jp/robots.txt) から[サイトマップ](https://kanagawa.chikunai.jp/yokohama/sitemap.xml)をたどり、公開ページが正規ホストで開けることを確認する。
 3. PCとスマートフォンで港北区の人口、[普通会計の歳出](https://kanagawa.chikunai.jp/yokohama/finance/?account=ordinary&year=2025&axis=nature)を開く。再読み込みと履歴移動後も選択条件、グラフ、代替表が一致することを確認する。
-4. 旧ホストの転送はCloudflare Redirect Rulesで確認する。廃止したハッシュ形式は復元しない。`chikunai.jp` からwwwへの301でパスとクエリが保持されることを確認する。
+4. `chikunai.jp` から`www.chikunai.jp`への301でパスとクエリが保持されることを確認する。
 
 ローカルでは[ブラウザテスト](../README.ja.md)、公開後は[本番運用の検査](deployment.md)を使う。
