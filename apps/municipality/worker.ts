@@ -94,7 +94,9 @@ export default {
           new Response(["User-agent: *", "Allow: /", ...sitemaps, ""].join("\n")),
         );
       }
-      if (url.pathname === "/") return secureResponse(policy, await render(request));
+      if (url.pathname === "/") {
+        return applyScriptNonce(request, secureResponse(policy, await render(request)));
+      }
       if (url.pathname === "/llms.txt" || url.pathname === "/ai") {
         const links = pref.sites.map(
           (site) =>
