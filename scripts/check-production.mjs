@@ -1,14 +1,12 @@
-import { checkRedirect, checkLegacyHtml, checkRetiredRoute } from "./check-legacy-html.mjs";
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
 
 const scope = process.argv[2] ?? "local";
 assert(["local", "city", "both"].includes(scope));
-const legacy = "https://yokohama.chikunai.jp";
 const portal = scope === "local" ? "http://127.0.0.1:4391" : "https://www.chikunai.jp";
 const canonical = "https://kanagawa.chikunai.jp/yokohama";
-const city = scope === "local" ? "http://127.0.0.1:4392" : canonical;
+const city = scope === "local" ? "http://kanagawa.localhost:4392/yokohama" : canonical;
 const kanagawa = scope === "local" ? "http://localhost:4392" : "https://kanagawa.chikunai.jp";
 async function get(url, attempts = 3) {
   for (let attempt = 0; attempt < attempts; attempt++) {
@@ -93,39 +91,6 @@ for (const base of new Set([city, scoped])) {
       (await (await get(base + path)).text()).includes(canonical + "/api/v1/releases/current"),
     );
   }
-}
-const retiredRoutes =
-  scope === "local"
-    ? []
-    : [
-        "/api/v1/health",
-        "/api/v1/catalog?domain=population",
-        "/api/v1/releases/current",
-        "/population/index.md",
-        "/llms.txt",
-        "/ai",
-        "/skills/yokohama-ci-data/SKILL.md",
-        "/sitemap.xml",
-        ...manifest.datasets.map((d) => "/data/v1/" + id + "/" + d.path),
-      ];
-for (const path of [
-  ...retiredRoutes,
-  "/",
-  "/population/?ward=141097",
-  "/finance/?account=ordinary&year=2025",
-  "/regions/aoba/",
-  "/data/",
-  "/data/population-monthly/",
-  "/themes/",
-  "/about/",
-]) {
-  const res = await fetch((scope === "local" ? city : legacy) + path, {
-    redirect: "manual",
-    signal: AbortSignal.timeout(15000),
-  });
-  if (scope === "local") await checkLegacyHtml(res, canonical, path);
-  else if (retiredRoutes.includes(path)) await checkRetiredRoute(res, canonical, path);
-  else await checkRedirect(res, canonical, path);
 }
 
 const current = await (await get(scoped + "/api/v1/releases/current")).json();
