@@ -6,6 +6,7 @@ export interface SummaryRow {
   period: string;
   value: string;
   note?: string;
+  timing?: string;
 }
 
 function formatValue(value: number | null, unit: string): string {
@@ -19,12 +20,14 @@ function addSummaryRow(
   value: number | null,
   unit: string,
   note?: string,
+  timing?: string,
 ) {
   rows.push({
     label,
     period,
     value: formatValue(value, unit),
     note,
+    timing,
   });
 }
 
@@ -86,6 +89,7 @@ export async function buildSummaryRows(
           series.population[lastIndex],
           "人",
           "月次推計人口・" + note,
+          "毎月更新",
         );
         addSummaryRow(
           rows,
@@ -94,6 +98,7 @@ export async function buildSummaryRows(
           series.households[lastIndex],
           "世帯",
           note,
+          "毎月更新",
         );
       }
       continue;
@@ -107,6 +112,8 @@ export async function buildSummaryRows(
         latest.reference_date,
         latest.population,
         "人",
+        undefined,
+        "年1回更新",
       );
       continue;
     }
@@ -127,6 +134,7 @@ export async function buildSummaryRows(
         if (!latest) continue;
         const regionLabel =
           site.regions.find((region) => region.code === code)?.name_ja ?? cityName;
+        const timing = latest.is_provisional ? "年1回更新・暫定値" : "年1回更新";
         const note = [
           Number.isInteger(latest.census_base_year)
             ? latest.census_base_year + "年国勢調査基準"
@@ -142,6 +150,7 @@ export async function buildSummaryRows(
           latest.unknown_age,
           "人",
           note,
+          timing,
         );
         addSummaryRow(
           rows,
@@ -150,6 +159,7 @@ export async function buildSummaryRows(
           latest.aging_rate_pct,
           "%",
           note + "・分母は年齢確定人口合計",
+          timing,
         );
       }
       continue;

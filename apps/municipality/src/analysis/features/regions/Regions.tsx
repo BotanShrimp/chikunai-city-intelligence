@@ -1,8 +1,9 @@
+import { PopulationNotes } from "../../components/PopulationNotes";
 import { useCity } from "../../lib/cityContext";
 import { AgeProfile } from "./AgeProfile";
 import { sitePath } from "../../lib/base";
 import { sourceDate } from "../../lib/sourceDate";
-import { monthlyLabel } from "../../lib/populationBasis";
+import { monthlyTiming } from "../../lib/populationBasis";
 import CityExplorer from "../overview/CityExplorer";
 import type { PopulationAgeWardPayload, PopulationWardMonthlyPayload } from "../../lib/api";
 import { buildPath } from "../../lib/routing";
@@ -43,9 +44,8 @@ export default function Regions({
         {city.wards.length > 0 && (
           <section>
             <h2>区を選択</h2>
-            <p className="hint">
-              推計人口・{data.latest_date} 現在（{monthlyLabel(data)}）
-            </p>
+            <p className="hint">推計人口・{monthlyTiming(data)}</p>
+            <PopulationNotes monthly={data} />
             <div className="places">
               {places
                 .filter((p) => !p.is_city)
@@ -81,6 +81,7 @@ export default function Regions({
           </a>
         )}
       </div>
+      <PopulationNotes monthly={data} age={age} />
       <CityExplorer data={data} params={params} route="regions" />
       {age && <AgeProfile age={age} code={region.geography_code} />}
     </>

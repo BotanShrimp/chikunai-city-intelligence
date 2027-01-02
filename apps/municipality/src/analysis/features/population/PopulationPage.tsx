@@ -1,8 +1,9 @@
+import { PopulationNotes, PopulationTiming } from "../../components/PopulationNotes";
 import { DynamicsView } from "./DynamicsView";
 import type { Dynamics } from "../../lib/api";
 import { useCity } from "../../lib/cityContext";
 import { sourceDate } from "../../lib/sourceDate";
-import { ageLabel, monthlyLabel } from "../../lib/populationBasis";
+import { ageTiming, annualTiming, monthlyTiming } from "../../lib/populationBasis";
 import { useEffect, useMemo, useState } from "react";
 import type { ChartOption } from "../../lib/echarts";
 import { EChartPanel } from "../../components/EChartPanel";
@@ -195,7 +196,7 @@ export function PopulationPage({
         data: ["0〜14歳", "15〜64歳", "65歳以上", "年齢不詳"],
         top: 0,
       },
-      grid: { left: 76, right: 24, top: 44, bottom: 40 },
+      grid: { left: 76, right: 24, top: 78, bottom: 40 },
       xAxis: {
         type: "category",
         data: selectedAgeSeries.map((r) => `${r.year}年`),
@@ -368,21 +369,6 @@ export function PopulationPage({
   return (
     <div className="space-y-8">
       {navigation}
-      <details className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
-        <summary className="cursor-pointer font-semibold">
-          同じ日付でも人口が異なるのはなぜ？
-        </summary>
-        <p className="mt-2">統計ごとに、国勢調査の基準年や過去の数値を改定する時期が異なります。</p>
-        <ul className="mt-2 list-disc ps-5">
-          <li>直近の人口は月別推移（最新は{monthlyLabel(wardMonthly)}）で確認できます。</li>
-          <li>市全体の長期推移には、各年1月1日の年次統計の公表値を使用しています。</li>
-          <li>
-            年齢構成は年齢別統計（最新は{ageLabel(ageWard)}
-            ）に基づきます。高齢化率の分母は、この統計の総人口から年齢不詳を除いた人数です。
-          </li>
-        </ul>
-        <p className="mt-2">増減を比べる際は、同じ統計で基準年がそろう期間を選んでください。</p>
-      </details>
       {view === "city" ? (
         <section className="rounded-lg border border-slate-300 bg-white p-4">
           <h2>{city.name}の推計人口</h2>
@@ -390,7 +376,7 @@ export function PopulationPage({
             {formatNumber(monthly?.population_total)}人
           </p>
           <p className="text-sm">
-            {wardMonthly.latest_date} 現在（{monthlyLabel(wardMonthly)}）
+            <PopulationTiming label={monthlyTiming(wardMonthly)} />
           </p>
         </section>
       ) : (
@@ -414,8 +400,7 @@ export function PopulationPage({
                 <span className="text-sm font-normal ms-1">人</span>
               </div>
               <div className="text-xs text-slate-500">
-                基準日: <span className="font-mono">{wardMonthly.latest_date}</span>（
-                {monthlyLabel(wardMonthly)}）
+                <PopulationTiming label={monthlyTiming(wardMonthly)} />
               </div>
             </div>
 
@@ -428,6 +413,8 @@ export function PopulationPage({
                 <span className="text-sm font-normal ms-1">世帯</span>
               </div>
               <div className="text-xs text-slate-500">
+                <PopulationTiming label={monthlyTiming(wardMonthly)} />
+                <br />
                 1世帯当たり: {monthly?.persons_per_household?.toFixed(2) ?? "—"} 人
               </div>
             </div>
@@ -438,6 +425,8 @@ export function PopulationPage({
                 {formatSigned(monthly?.yoy_population_change, " 人")}
               </div>
               <div className="text-xs text-slate-500">
+                <PopulationTiming label={monthlyTiming(wardMonthly)} />
+                <br />
                 増減率: {formatSigned(monthly?.yoy_population_change_pct, "%")}
                 （対 {monthly?.prev_year_date ?? "—"}）
               </div>
@@ -454,8 +443,9 @@ export function PopulationPage({
                   : "—"}
               </div>
               <div className="text-xs text-amber-900">
-                基準日: <span className="font-mono">{ageWard.latest_date}</span>（
-                {ageLabel(ageWard)}／年齢不詳 {formatNumber(selectedLatestAge?.unknown_age)}人）
+                <PopulationTiming label={ageTiming(ageWard)} />
+                <br />
+                （年齢不詳 {formatNumber(selectedLatestAge?.unknown_age)}人）
               </div>
             </div>
           </section>
@@ -479,10 +469,11 @@ export function PopulationPage({
           </div>
         </>
       )}
+      <PopulationNotes monthly={wardMonthly} age={ageWard} />
       {view === "monthly" && (
         <EChartPanel
           title={`月次推計人口・世帯数の推移（${selectedMonthlySeries?.geography_name ?? city.name}）`}
-          subtitle="2014年6月以降の毎月1日現在推計値。国勢調査の基準切り替えにご注意ください。"
+          subtitle={monthlyTiming(wardMonthly) + "。各月1日現在の推計値です。"}
           option={wardMonthlyOption}
 
           unit="人 / 世帯"
@@ -493,7 +484,7 @@ export function PopulationPage({
           sourceDateLabel={sourceDate(wardMonthly)}
           licenseId={wardMonthly.license_id}
           licenseUrl={wardMonthly.license_url}
-          notes={wardMonthly.limitations}
+
           tableFallback={
             <table className="w-full border-collapse">
               <caption className="sr-only">月次推計人口と世帯数（直近12か月）</caption>
@@ -538,7 +529,7 @@ export function PopulationPage({
       {view === "age" && (
         <EChartPanel
           title={`年齢3区分・年齢不詳人口の推移（${selectedLatestAge?.geography_name ?? city.name}）`}
-          subtitle={`年齢別統計（${ageWard.latest_date}、${ageLabel(ageWard)}）の高齢化率（年齢不詳除く）: ${
+          subtitle={`年齢別統計（${ageTiming(ageWard)}）の高齢化率（年齢不詳除く）: ${
             selectedLatestAge?.aging_rate_pct?.toFixed(2) ?? "—"
           }% ／ 年齢不詳: ${formatNumber(selectedLatestAge?.unknown_age)} 人（${
             selectedLatestAge?.unknown_age_share_pct?.toFixed(2) ?? "—"
@@ -611,7 +602,10 @@ export function PopulationPage({
           </p>
           <EChartPanel
             title={city.name + " 人口・世帯数の長期推移（明治22年〜現在）"}
-            subtitle="各年1月1日現在の市全域人口（実線・左軸）と世帯数（破線・右軸）。"
+            subtitle={
+              annualTiming(cityAnnual.records.at(-1)?.reference_date ?? "—") +
+              "。各年1月1日の人口（左軸）と世帯数（右軸）。"
+            }
             option={cityAnnualOption}
             unit="人 / 世帯"
             period={cityAnnual.period}
@@ -664,8 +658,8 @@ export function PopulationPage({
           />
 
           <EChartPanel
-            title={`${city.name} 5歳階級別 人口ピラミッド（${ageWard.latest_date} 現在・年齢確定人口）`}
-            subtitle={`${ageLabel(ageWard)}。年齢不詳（${city.name}計 ${formatNumber(cityLatestAge?.unknown_age)}人）はピラミッドの階級には含まれません。`}
+            title={`${city.name} 5歳階級別 人口ピラミッド（年齢確定人口）`}
+            subtitle={`${ageTiming(ageWard)}。年齢不詳（${city.name}計 ${formatNumber(cityLatestAge?.unknown_age)}人）はピラミッドの階級には含まれません。`}
             option={pyramidOption}
             height={460}
             unit="人"

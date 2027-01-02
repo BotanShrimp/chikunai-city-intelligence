@@ -94,10 +94,21 @@ const { head, links, entries, snapshot, name, rows, base, detail, crumbs } = mod
                   {rows.map((row) => (
                     <tr>
                       <th scope="row">{row.label}</th>
-                      <td>{row.period}</td>
+                      <td>
+                        {row.period}
+                        {row.timing && <small class="block">{row.timing}</small>}
+                      </td>
                       <td>
                         {row.value}
-                        {row.note && <small class="block">{row.note}</small>}
+                        {row.note &&
+                          (row.timing ? (
+                            <details>
+                              <summary>統計の基準と定義</summary>
+                              <small>{row.note}</small>
+                            </details>
+                          ) : (
+                            <small class="block">{row.note}</small>
+                          ))}
                       </td>
                     </tr>
                   ))}

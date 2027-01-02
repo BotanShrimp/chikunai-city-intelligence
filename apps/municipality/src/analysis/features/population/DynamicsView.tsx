@@ -1,3 +1,5 @@
+import { PopulationNotes } from "../../components/PopulationNotes";
+import { monthlyTiming } from "../../lib/populationBasis";
 import { useEffect, useState } from "react";
 import { useCity } from "../../lib/cityContext";
 import { syncParams } from "../../lib/routing";
@@ -245,8 +247,12 @@ export function DynamicsView({ data, monthly, code, select, view, switchView, pa
           {isMonth ? "月" : "年"}の人口動態
         </h2>
         <p>
+          人口動態は毎月更新（最新は{data.period.split("..")[1]}分）。
+          {!isMonth && "年計は1〜12月がそろった年のみ表示します。"}
+        </p>
+        <p>
           最新の推計人口 {latest.population_total?.toLocaleString("ja-JP") ?? "—"}人（
-          {monthly.latest_date} 現在）
+          {monthlyTiming(monthly)}）
         </p>
         {rate && (
           <p>
@@ -279,6 +285,7 @@ export function DynamicsView({ data, monthly, code, select, view, switchView, pa
           </p>
         )}
       </div>
+      <PopulationNotes monthly={monthly} />
       {compare ? (
         <FlowMap
           {...{

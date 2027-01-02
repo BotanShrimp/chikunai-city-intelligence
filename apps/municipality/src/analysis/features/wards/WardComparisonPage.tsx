@@ -1,6 +1,7 @@
+import { PopulationNotes } from "../../components/PopulationNotes";
 import { useCity } from "../../lib/cityContext";
 import { sourceDate } from "../../lib/sourceDate";
-import { ageLabel, monthlyLabel } from "../../lib/populationBasis";
+import { ageTiming, monthlyTiming } from "../../lib/populationBasis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartOption } from "../../lib/echarts";
 import { EChartPanel } from "../../components/EChartPanel";
@@ -216,7 +217,7 @@ export function WardComparisonPage({
       aging_rate: {
         label: "高齢化率（65歳以上・年齢不詳除く）",
         unit: "%",
-        period: `${ageWard.latest_date}（${ageLabel(ageWard)}）`,
+        period: ageTiming(ageWard),
         getValue: (r) => r.agingRate,
       },
       density: {
@@ -319,8 +320,9 @@ export function WardComparisonPage({
           ))}
         </div>
         <p className="hint">
-          推計人口・世帯数・人口密度は{wardMonthly.latest_date}現在。高齢化率は{ageWard.latest_date}
-          現在（{ageLabel(ageWard)}）です。指標ごとに基準日が異なります。
+          推計人口・世帯数・人口密度　{monthlyTiming(wardMonthly)}
+          <br />
+          高齢化率・年齢不詳　{ageTiming(ageWard)}
         </p>
         {chosen.length > 0 && (
           <div className="places">
@@ -337,13 +339,10 @@ export function WardComparisonPage({
           </div>
         )}
       </section>
+      <PopulationNotes monthly={wardMonthly} age={ageWard} />
       <EChartPanel
         title={`${chosen.length ? "選択した" + chosen.length + "区" : city.wards.length + "区"} ${activeCfg.label} 比較`}
-        subtitle={
-          chartMetric === "aging_rate"
-            ? activeCfg.period
-            : wardMonthly.latest_date + " 現在（" + monthlyLabel(wardMonthly) + "）"
-        }
+        subtitle={chartMetric === "aging_rate" ? activeCfg.period : monthlyTiming(wardMonthly)}
         option={barOption}
         height={chosen.length ? 250 : 530}
         unit={activeCfg.unit}
@@ -359,7 +358,7 @@ export function WardComparisonPage({
         notes={
           chartMetric === "aging_rate"
             ? [`高齢化率の定義: ${ageWard.aging_rate_definition}`, ...ageWard.limitations]
-            : wardMonthly.limitations
+            : undefined
         }
         controls={
           <div className="flex flex-wrap gap-1.5" role="group" aria-label="比較指標">
@@ -404,8 +403,7 @@ export function WardComparisonPage({
             <caption id="ward-comparison-caption">
               {city.name}
               {city.wards.length}区 人口指標比較（推計人口・世帯数・密度・前年比:{" "}
-              {wardMonthly.latest_date} ／ 高齢化率・年齢不詳: {ageWard.latest_date}{" "}
-              {ageWard.latest_is_provisional ? "暫定値" : ""}）
+              {monthlyTiming(wardMonthly)} ／ 高齢化率・年齢不詳: {ageTiming(ageWard)}）
             </caption>
             <thead>
               <tr>
@@ -535,8 +533,8 @@ export function WardComparisonPage({
           </table>
         </div>
         <p className="text-xs text-slate-600">
-          * 高齢化率および年齢不詳は <span className="font-mono">{ageWard.latest_date}</span> 現在（
-          {ageLabel(ageWard)}）。欠損値がある場合は「—」で表示し、ゼロとは区別します。
+          * 高齢化率および年齢不詳は {ageTiming(ageWard)}
+          。欠損値がある場合は「—」で表示し、ゼロとは区別します。
         </p>
       </section>
     </div>

@@ -1,8 +1,9 @@
+import { PopulationNotes, PopulationTiming } from "../analysis/components/PopulationNotes";
 import { useEffect, useMemo, useState } from "react";
 import { AgeProfile } from "../analysis/features/regions/AgeProfile";
 import CityExplorer from "../analysis/features/overview/CityExplorer";
 import { computeDataHighlights } from "../analysis/lib/highlights";
-import { monthlyLabel } from "../analysis/lib/populationBasis";
+import { monthlyTiming, ageTiming } from "../analysis/lib/populationBasis";
 import type { CityContext } from "../analysis/lib/municipality";
 import { usePublicData } from "../analysis/lib/usePublicData";
 import { IslandFallback, IslandFrame, IslandStatus } from "./IslandShell";
@@ -116,7 +117,7 @@ export function OverviewIsland({ city, prefix, version, search = "" }: OverviewI
                     <span className="text-sm font-normal ms-1">人</span>
                   </div>
                   <div className="text-xs text-slate-500">
-                    {wardMonthly.latest_date} 現在（{monthlyLabel(wardMonthly)}）
+                    <PopulationTiming label={monthlyTiming(wardMonthly)} />
                   </div>
                 </div>
               )}
@@ -129,8 +130,9 @@ export function OverviewIsland({ city, prefix, version, search = "" }: OverviewI
                       : "—"}
                   </div>
                   <div className="text-xs text-amber-900">
-                    {ageWard.latest_date} 現在（{ageWard.latest_is_provisional ? "暫定値・" : ""}
-                    年齢不詳除く）
+                    <PopulationTiming label={ageTiming(ageWard)} />
+                    <br />
+                    （年齢不詳除く）
                   </div>
                 </div>
               )}
@@ -158,6 +160,7 @@ export function OverviewIsland({ city, prefix, version, search = "" }: OverviewI
           </section>
         )}
 
+        {!loading && <PopulationNotes monthly={wardMonthly} age={ageWard} />}
         {!loading && wardMonthly && <CityExplorer data={wardMonthly} params={params} />}
         {!loading && ageWard && <AgeProfile age={ageWard} code={city.code} />}
 

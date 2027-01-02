@@ -1,6 +1,6 @@
 import { useCity } from "../../lib/cityContext";
 import { sourceDate } from "../../lib/sourceDate";
-import { monthlyBasis, monthlyLabel } from "../../lib/populationBasis";
+import { monthlyBasis, monthlyTiming } from "../../lib/populationBasis";
 import { EChartPanel } from "../../components/EChartPanel";
 import type { PopulationWardMonthlyPayload } from "../../lib/api";
 import { buildPath, navigate } from "../../lib/routing";
@@ -92,9 +92,7 @@ export default function CityExplorer({
             </button>
           ))}
         </div>
-        <small>
-          {data.latest_date} 現在・{monthlyLabel(data)}
-        </small>
+        <small>{monthlyTiming(data)}</small>
       </div>
       <div className="explore-layout">
         <div className="trend-card">
@@ -127,7 +125,7 @@ export default function CityExplorer({
             licenseId={data.license_id}
             licenseUrl={data.license_url}
             sourceDateLabel={sourceDate(data)}
-            subtitle="各月1日現在。変化を見やすくするため縦軸を拡大しています。"
+            subtitle="毎月1日現在・毎月更新。変化を見やすくするため縦軸を拡大しています。"
             option={{
               animation: false,
               grid: { top: 16, bottom: 12, left: 0, right: 30, containLabel: true },
@@ -214,7 +212,7 @@ export default function CityExplorer({
               {city.wards.length}区の{label}
             </h2>
             <p>
-              {month(data.latest_date)}1日・{unit}。区を選ぶと推移を表示
+              {monthlyTiming(data)}・{unit}。区を選ぶと推移を表示
             </p>
             {wards.map((w) => (
               <button

@@ -1,3 +1,4 @@
+import { ageTiming, monthlyTiming } from "./populationBasis";
 import type {
   FinanceOrdinaryAccountPayload,
   PopulationAgeWardPayload,
@@ -43,7 +44,7 @@ export function computeDataHighlights({
         title: "推計人口の最大区・最小区",
         value: `${maxWard.geography_name} ${(maxWard.population_total ?? 0).toLocaleString("ja-JP")}人 / ${minWard.geography_name} ${(minWard.population_total ?? 0).toLocaleString("ja-JP")}人`,
         detail: `最大と最小の差: ${((maxWard.population_total ?? 0) - (minWard.population_total ?? 0)).toLocaleString("ja-JP")}人（${wards.length}区比較）`,
-        note: `基準日: ${wardMonthly.latest_date}（推計人口・住民基本台帳人口とは別定義）`,
+        note: monthlyTiming(wardMonthly),
         href: "/regions/compare/?metric=population",
       });
     }
@@ -67,7 +68,7 @@ export function computeDataHighlights({
         title: "前年同月比 人口増減率のレンジ",
         value: `${top.geography_name} ${fmtPct(top.yoy_population_change_pct)} 〜 ${bottom.geography_name} ${fmtPct(bottom.yoy_population_change_pct)}`,
         detail: `対前年同月（${top.prev_year_date ?? "—"}）の推計人口増減率を${yoyWards.length}区で記述比較`,
-        note: `基準日: ${wardMonthly.latest_date}`,
+        note: monthlyTiming(wardMonthly),
         href: "/regions/compare/?metric=yoy_pct",
       });
     }
@@ -90,7 +91,7 @@ export function computeDataHighlights({
         title: "高齢化率の区差（年齢不詳除く）",
         value: `${maxAge.geography_name} ${(maxAge.aging_rate_pct ?? 0).toFixed(2)}% 〜 ${minAge.geography_name} ${(minAge.aging_rate_pct ?? 0).toFixed(2)}%`,
         detail: `レンジ幅: ${diffPt.toFixed(2)} ポイント（分母は年齢確定人口合計）`,
-        note: `基準日: ${ageWard.latest_date}（${ageWard.latest_census_base_year}年国調基準${ageWard.latest_is_provisional ? "・暫定値" : ""}）`,
+        note: ageTiming(ageWard),
         href: "/regions/compare/?metric=aging_rate",
       });
     }
