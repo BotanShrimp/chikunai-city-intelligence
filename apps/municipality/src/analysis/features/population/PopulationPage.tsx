@@ -1,3 +1,4 @@
+import { MigrationView } from "./MigrationView";
 import { PopulationNotes, PopulationTiming } from "../../components/PopulationNotes";
 import { DynamicsView } from "./DynamicsView";
 import type { Dynamics } from "../../lib/api";
@@ -56,13 +57,14 @@ export function PopulationPage({
   const [view, setView] = useState(
     (dynamics &&
       (initialView === "dynamics" || (initialView === "quadrant" && city.wards.length >= 2))) ||
+      (dynamics?.migration && initialView === "migration") ||
       initialView === "age" ||
       initialView === "city"
       ? initialView
       : "monthly",
   );
   useEffect(() => {
-    if (view === "dynamics" || view === "quadrant") return;
+    if (view === "migration" || view === "dynamics" || view === "quadrant") return;
     syncParams(city, "population", { ward: selectedGeoCode, view });
   }, [selectedGeoCode, view]);
   const monthly = wardMonthly.latest_summary.find(
@@ -347,9 +349,32 @@ export function PopulationPage({
             増減の地域比較
           </button>
         )}
+        {dynamics?.migration && (
+          <button
+            type="button"
+            aria-pressed={view === "migration"}
+            onClick={() => setView("migration")}
+          >
+            年齢別人口移動
+          </button>
+        )}
       </div>
     </>
   );
+  if (dynamics?.migration && view === "migration") {
+    return (
+      <div className="space-y-8">
+        {navigation}
+        <MigrationView
+          data={dynamics.migration}
+          meta={dynamics}
+          code={selectedGeoCode}
+          select={setSelectedGeoCode}
+          params={params}
+        />
+      </div>
+    );
+  }
   if (dynamics && (view === "dynamics" || view === "quadrant")) {
     return (
       <div className="space-y-8">

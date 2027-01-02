@@ -1,0 +1,83 @@
+.migration .flow-bar {
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  margin: 0;
+  padding: 0 0.3rem;
+  border-radius: 6px;
+}
+.migration .flow-bar[aria-pressed="true"],
+.migration .flow-bar:hover,
+.migration aside {
+  background: #edf5fc;
+}
+.migration aside {
+  padding: 0.75rem;
+  font-size: 0.9rem;
+  border-left: 4px solid #14558a;
+  margin: 0.5rem 0;
+}
+.migration aside strong,
+.migration aside span {
+  display: inline-block;
+  margin-right: 0.8em;
+}
+.migration summary {
+  cursor: pointer;
+  padding: 0.7rem 0;
+}
+.migration .flow-panel,
+.migration figure,
+.migration .flow-tools > * {
+  min-width: 0;
+}
+.migration-scroll {
+  overflow: auto;
+  max-height: 70vh;
+}
+.migration-scroll th {
+  white-space: nowrap;
+  background: white;
+}
+.migration-scroll thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+.migration-scroll th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+}
+.migration-scroll thead th:first-child {
+  z-index: 3;
+}
+.migration-scroll .picked th,
+.migration-scroll th[aria-sort] {
+  background: #dceefd;
+}
+.migration-scroll .matrix :is(td, th) {
+  padding: 0.25rem 0.55rem;
+}
+.migration .switches {
+  margin: 0.8rem 0;
+}
+@media (max-width: 680px) {
+  .migration .flow-tools label:last-child {
+    grid-column: span 2;
+  }
+  .migration .flow-bar {
+    grid-template-columns: 6em 1fr 5em;
+  }
+}
+.migration nav a {
+  display: inline-block;
+  margin-right: 1.2rem;
+  padding: 0.6rem 0;
+  color: #14558a;
+  text-decoration: underline;
+  font-size: 0.9rem;
+}
+.migration figure figcaption {
+  overflow-wrap: anywhere;
+}

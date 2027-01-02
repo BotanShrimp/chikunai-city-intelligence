@@ -159,6 +159,18 @@ export type Measure =
 type InternalMeasure = Extract<Measure, `internal${string}`>;
 export type Flow = Record<Exclude<Measure, InternalMeasure>, number> &
   Record<InternalMeasure, number | null> & { period: string; geography_code: string };
+export interface AgeMigration {
+  ages: [number, number | null][];
+  records: {
+    period: string;
+    geography_code: string;
+    values: [inflow: number, outflow: number, social: number][];
+  }[];
+  definition: string;
+  source_name: string;
+  source_url: string;
+}
+
 export type Dynamics = Pick<
   PopulationWardMonthlyPayload,
   | "release_id"
@@ -168,7 +180,7 @@ export type Dynamics = Pick<
   | "license_url"
   | "period"
   | "source_fetched_at"
-> & { records: Flow[]; annual: Flow[]; definition: string };
+> & { migration?: AgeMigration; records: Flow[]; annual: Flow[]; definition: string };
 export const fetchDynamics = fetchJson<Dynamics>;
 
 export interface WardMonthlySeries {

@@ -93,6 +93,12 @@
     },
     {
       "dataset_id": "yokohama_population_dynamics",
+      "annual_age_format": {
+        "tables_per_year": 3,
+        "portal_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/jinko/dotai/nen/",
+        "resource_url_pattern": "{ERA}dotai.files/{YY}_hyo0{TABLE}.xlsx",
+        "definition_ja": "暦年の年齢別転入等・転出等・社会増減（第6〜8表、市内移動・その他増減を含む）"
+      },
       "theme_id": "D01",
       "priority": "P0",
       "dataset_name_ja": "人口動態（月次）－行政区",

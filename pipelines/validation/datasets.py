@@ -6,7 +6,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
-from pipelines.common.dynamics import annual_flows
+from pipelines.common.dynamics import annual_flows, validate_migration
 from pipelines.common.geography import municipality_members
 
 
@@ -57,6 +57,15 @@ def validate_sources(ds, registry, raw, *, adapter):
         matches = {url for url in remaining if re.fullmatch(pattern, url)}
         require(matches, f"Missing source: {key}")
         remaining -= matches
+        # 旧公開版には年齢表がない。新しい原資料も台帳に登録したURLだけ許可する。
+        if annual := entry.get("annual_age_format"):
+            pattern = (
+                re.escape(annual["portal_url"] + annual["resource_url_pattern"])
+                .replace(r"\{ERA\}", r"[hr][0-9]+")
+                .replace(r"\{YY\}", r"[0-9]{2}")
+                .replace(r"\{TABLE\}", r"[678]")
+            )
+            remaining = {url for url in remaining if not re.fullmatch(pattern, url)}
     require(not remaining, f"Unexpected source: {name}")
     for source in sources:
         datetime.fromisoformat(source["fetched_at"])
@@ -110,6 +119,18 @@ def validate_dataset(ds, blob, rid, registry, raw, *, adapter):
             and data["annual"] == annual_flows(records, has_wards=len(members) > 1),
             f"Incomplete coverage or invalid calendar totals: {path}",
         )
+        spec = registry[ds["dataset_id"]].get("annual_age_format")
+        books = [s for s in ds["source_files"] if spec and s["url"].startswith(spec["portal_url"])]
+        if books or "migration" in data:
+            migration = data["migration"]
+            years = {r["period"] for r in migration["records"]}
+            require(
+                spec
+                and migration["source_url"] == spec["portal_url"]
+                and len(books) == spec["tables_per_year"] * len(years),
+                path,
+            )
+            validate_migration(migration, data["annual"], owner["code"], codes)
     if field == "dates":
         series = data["series_by_geography"]
         require(

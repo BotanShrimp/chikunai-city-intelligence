@@ -62,3 +62,39 @@ def annual_flows(records, *, has_wards=True):
                 )
             )
     return annual
+
+
+def validate_migration(data, annual, city, codes):
+    """年齢区分は自治体別。月次から積み上げた同じ暦年の社会増減と照合する。"""
+    ages = data["ages"]
+    lower = 0
+    for lo, hi in ages:
+        if lo != lower or (hi is not None and hi < lo):
+            raise ValueError("Invalid age bands")
+        lower = hi + 1 if hi is not None else None
+    if lower is not None or data["fields"] != ["inflow", "outflow", "social"]:
+        raise ValueError("Incomplete age bands")
+    totals = {(r["period"], r["geography_code"]): r["social"] for r in annual}
+    groups = defaultdict(dict)
+    for r in data["records"]:
+        year, code, values = r["period"], r["geography_code"], r["values"]
+        if code in groups[year] or len(values) != len(ages):
+            raise ValueError("Duplicate or incomplete age series")
+        for i, o, s in values:
+            if any(type(x) is not int for x in (i, o, s)) or min(i, o) < 0 or i - o != s:
+                raise ValueError("Invalid migration balance")
+        if sum(v[2] for v in values) != totals.get((year, code)):
+            raise ValueError(f"Monthly series mismatch {year} {code}")
+        groups[year][code] = values
+    if not groups or sorted(map(int, groups)) != list(
+        range(int(min(groups)), int(max(groups)) + 1)
+    ):
+        raise ValueError("Missing migration year")
+    for year, group in groups.items():
+        if group.keys() != codes:
+            raise ValueError(f"Incomplete migration coverage {year}")
+        if len(codes) > 1:
+            for k, row in enumerate(group[city]):
+                for j, n in enumerate(row):
+                    if n != sum(group[c][k][j] for c in codes - {city}):
+                        raise ValueError(f"Ward totals mismatch {year}")

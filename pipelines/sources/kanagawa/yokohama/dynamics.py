@@ -9,6 +9,7 @@ from urllib.parse import urljoin
 from pipelines.common.artifacts import write_json
 from pipelines.common.dynamics import FIELDS, annual_flows
 
+from .migration import build_migration
 from .population import SUIKEI01_INDEX_URL, _decode_csv
 from .wards import CITY_CODE, YOKOHAMA_GEOGRAPHIES, validate_geography_code
 
@@ -93,7 +94,10 @@ def build_dynamics(raw_dir, out, release_id, generated_at, fetch, refresh):
         source_url=URL,
         period=dates[0] + ".." + dates[-1],
     )
+    migration, books = build_migration(raw_dir / "migration", fetch, refresh)
+    sources.extend(books)
     payload = dict(
+        migration=migration,
         **meta,
         release_id=release_id,
         municipality_code=CITY_CODE,
