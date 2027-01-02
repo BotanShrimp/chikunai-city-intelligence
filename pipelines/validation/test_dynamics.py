@@ -52,6 +52,11 @@ def test_transition_to_dynamics_and_annual_archives():
     previous = manifest(set(DATASETS) - {DYNAMICS}, "")
     current = manifest(DATASETS, "202512.csv")
     assert changes(previous, current) == [DYNAMICS]
+    revised = manifest(DATASETS, "202512.csv")
+    age = next(d for d in revised["datasets"] if d["path"].endswith("population_age_ward.json"))
+    age["schema_version"] = "1.1"
+    assert changes(current, revised) == [age["path"]]
+    assert changes(revised, revised) == []
     assert changes(current, manifest(DATASETS, "2025.zip")) == [DYNAMICS]
     with pytest.raises(ValueError, match="Source removed"):
         changes(current, manifest(DATASETS, "2026.zip"))

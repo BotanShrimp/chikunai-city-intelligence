@@ -131,6 +131,20 @@ def validate_dataset(ds, blob, rid, registry, raw, *, adapter):
                 path,
             )
             validate_migration(migration, data["annual"], owner["code"], codes)
+    if name == "population_by_age_annual_ward" and ds.get("schema_version") == "1.1":
+        # 過去版ではこの系列がない。新しい版では保留と欠落を区別する。
+        ages = data["migration_ages"]
+        for record in data[field]:
+            counts = record["migration_population"]
+            if counts is None:
+                continue
+            require(
+                len(counts) == len(ages)
+                and all(n is None or (type(n) is int and n >= 0) for n in counts),
+                path,
+            )
+            if None not in counts:
+                require(sum(counts) == record["known_age_total"], path)
     if field == "dates":
         series = data["series_by_geography"]
         require(

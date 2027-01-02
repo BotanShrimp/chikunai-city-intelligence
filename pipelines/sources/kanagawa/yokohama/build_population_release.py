@@ -9,6 +9,7 @@ import duckdb
 
 from pipelines.common.artifacts import write_json
 from pipelines.common.duckdb import insert_rows
+from pipelines.common.dynamics import attach_age_bases
 from pipelines.common.http import fetch_resource
 from pipelines.sources.kanagawa.yokohama.population import (
     CENSUS_BASES,
@@ -24,6 +25,7 @@ from pipelines.sources.kanagawa.yokohama.population import (
 from pipelines.sources.kanagawa.yokohama.wards import CITY_CODE, YOKOHAMA_GEOGRAPHIES
 
 from .dynamics import build_dynamics
+from .migration import AGES
 
 
 def _age_group_5y(age_int: int) -> str:
@@ -542,7 +544,15 @@ def population_artifacts(
         ),
     }
 
+    # 月次の最新基準を過去の元日に遡って適用しない。
+    bases = {**basis["history"], basis["since"]: basis["year"]}
+
+    def monthly_basis_at(date):
+        return bases.get(max((start for start in bases if start <= date), default=""))
+
+    attach_age_bases(age_annual_series, AGES, age_rows, ward_monthly_payload, monthly_basis_at)
     age_ward_payload = {
+        "migration_ages": AGES,
         "dataset_id": "yokohama_population_by_age_annual_ward",
         "release_id": release_id,
         "municipality_code": CITY_CODE,
@@ -630,7 +640,7 @@ def population_artifacts(
                 "domain": "population",
                 "path": "population/population_age_ward.json",
                 "format": "json",
-                "schema_version": "1.0",
+                "schema_version": "1.1",
                 "source_url": SUIKEI03_INDEX_URL,
                 "license_id": "CC-BY-4.0",
                 "period": age_ward_payload["period"],

@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from pipelines.common.dynamics import validate_migration
+from pipelines.common.dynamics import attach_age_bases, validate_migration
 from pipelines.sources.kanagawa.yokohama.dynamics import parse_month
 
 
@@ -37,3 +37,34 @@ def test_age_balance_and_coverage():
     records[0]["values"][0][1] += 1
     with pytest.raises(ValueError, match="Ward totals"):
         validate_migration(data, rows, city, codes)
+
+
+def test_january_basis_and_unknown_age():
+    _, rows = parse_month(Path("data/fixtures/population/dynamics.csv").read_bytes())
+    row = rows[0]
+    code = row["geography_code"]
+    date = "2025-01-01"
+    known = row["births"] + row["deaths"]
+    total = known + row["social"]
+    record = dict(
+        year=2025,
+        reference_date=date,
+        geography_code=code,
+        total_reported=total,
+        known_age_total=known,
+        census_base_year=2020,
+    )
+    raw = [dict(record, age_label=str(i), total=row[k]) for i, k in enumerate(("births", "deaths"))]
+    monthly = {
+        "dates": [date],
+        "series_by_geography": [dict(geography_code=code, population=[total])],
+    }
+
+    def run(basis):
+        attach_age_bases([record], [(0, 0), (1, None)], raw, monthly, lambda _: basis)
+        return record["migration_population"]
+
+    assert run(2020) == [row["births"], row["deaths"]]
+    assert run(2025) is None
+    monthly["series_by_geography"][0]["population"] = [known]
+    assert run(2020) is None

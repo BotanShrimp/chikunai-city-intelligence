@@ -38,7 +38,13 @@ def record_history(previous, candidate):
         sources = {s["url"]: s["sha256"] for s in prior["source_files"]}
         fresh = {s["url"]: s["sha256"] for s in ds["source_files"]}
         count = sum(sources.get(k) != fresh.get(k) for k in sources.keys() | fresh.keys())
-        if count or prior["period"] != ds["period"] or prior["row_count"] != ds["row_count"]:
+        # 原資料が同じ場合も公開スキーマの更新を履歴に残す。
+        if (
+            count
+            or prior.get("schema_version") != ds.get("schema_version")
+            or prior["period"] != ds["period"]
+            or prior["row_count"] != ds["row_count"]
+        ):
             changes.append(
                 {
                     "path": ds["path"],

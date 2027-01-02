@@ -219,6 +219,7 @@ export interface PopulationWardMonthlyPayload {
 }
 
 export interface AgeAnnualRecord {
+  migration_population?: (number | null)[] | null;
   year: number;
   reference_date: string;
   geography_code: string;
@@ -248,6 +249,7 @@ export interface AgePyramidBucket {
 }
 
 export interface PopulationAgeWardPayload {
+  migration_ages?: AgeMigration["ages"];
   dataset_id: string;
   release_id: string;
   generated_at: string;

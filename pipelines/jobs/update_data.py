@@ -53,7 +53,8 @@ def changes(previous, candidate):
             # The publisher replaces monthly CSVs with an annual ZIP after December.
             removed = {u for u in removed if not (u.endswith(".csv") and u[:-6] + ".zip" in fresh)}
         require(sources and not removed, f"Source removed: {path}")
-        if sources != fresh:
+        # 原資料が同じでも、公開項目を追加した版は初回だけ更新する。
+        if sources != fresh or old.get("schema_version") != new.get("schema_version"):
             changed.append(path)
     return changed
 

@@ -98,3 +98,38 @@ def validate_migration(data, annual, city, codes):
                 for j, n in enumerate(row):
                     if n != sum(group[c][k][j] for c in codes - {city}):
                         raise ValueError(f"Ward totals mismatch {year}")
+
+
+def attach_age_bases(series, ages, raw, monthly, basis_at):
+    """同じ元日に公表された各歳人口を集計する。年齢不詳はどの階級にも配分しない。"""
+    totals = {
+        (s["geography_code"], date): n
+        for s in monthly["series_by_geography"]
+        for date, n in zip(monthly["dates"], s["population"], strict=True)
+        if date.endswith("-01-01")
+    }
+    indexed = defaultdict(dict)
+    for r in raw:
+        if str(r["age_label"]).isdigit():
+            indexed[r["geography_code"], r["reference_date"]][int(r["age_label"])] = r["total"]
+    for r in series:
+        date = r["reference_date"]
+        key = (r["geography_code"], date)
+        # 基準改定が片方だけ先行した年は、人数を残したまま率だけを保留する。
+        if (
+            date != f"{r['year']}-01-01"
+            or not r["total_reported"]
+            or totals.get(key) != r["total_reported"]
+            or not r["census_base_year"]
+            or basis_at(date) != r["census_base_year"]
+        ):
+            r["migration_population"] = None
+            continue
+        single = indexed[key]
+        counts = []
+        for lo, hi in ages:
+            values = [single.get(i) for i in range(lo, (hi if hi is not None else max(single)) + 1)]
+            counts.append(sum(values) if values and None not in values else None)
+        if None not in counts and sum(counts) != r["known_age_total"]:
+            raise ValueError(f"Invalid migration population {key}")
+        r["migration_population"] = counts

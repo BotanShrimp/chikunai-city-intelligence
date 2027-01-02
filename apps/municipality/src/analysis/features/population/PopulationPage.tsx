@@ -367,6 +367,7 @@ export function PopulationPage({
         {navigation}
         <MigrationView
           data={dynamics.migration}
+          population={ageWard}
           meta={dynamics}
           code={selectedGeoCode}
           select={setSelectedGeoCode}

@@ -1,3 +1,4 @@
+import { QuadrantPlot, plotAxis } from "./QuadrantPlot";
 import { useState } from "react";
 import type { Flow, Measure } from "../../lib/api";
 type Props = {
@@ -47,12 +48,7 @@ export function FlowMap({
   const scope = all.filter((r) => r.geography_code !== cityCode);
   function axis(k: Measure, start: number, end: number) {
     const values = scope.map((r) => value(r, k)).filter((n): n is number => n != null);
-    const low = Math.min(0, ...values),
-      high = Math.max(0, ...values);
-    const step = 10 ** Math.floor(Math.log10(Math.max(high - low, 0.01) / 4));
-    const min = Math.floor(low / step - 0.5) * step,
-      max = Math.ceil(high / step + 0.5) * step;
-    return { min, max, scale: (v: number) => start + ((v - min) * (end - start)) / (max - min) };
+    return plotAxis(values, start, end);
   }
   const x = axis(xKey, 38, 340),
     y = axis(yKey, 239, 14);
@@ -64,11 +60,6 @@ export function FlowMap({
       ? null
       : [x.scale(a), y.scale(b)];
   };
-  const lineStart = Math.max(x.min, -y.max),
-    lineEnd = Math.min(x.max, -y.min);
-  const ticks = (a: typeof x) => [a.min, 0, a.max].map((n) => Number(n.toPrecision(6)));
-  const path = history.map((r) => point(r));
-  const markers = [...rows].sort((a, b) => Number(a === row) - Number(b === row));
   const choose = (r: Flow) => {
     setHover(undefined);
     select(r.geography_code);
@@ -105,124 +96,27 @@ export function FlowMap({
             <b>
               ↑ {vertical}（{unit}）
             </b>
-            <svg viewBox="0 0 366 264" role="group" aria-label="人口動態の散布図">
-              <rect x="38" y="14" width="302" height="225" fill="#f1f6fa" />
-              <path
-                d={`M38 14 H340 V${y.scale(-lineEnd)} H${x.scale(lineEnd)} L${x.scale(lineStart)} ${y.scale(-lineStart)} H38 Z`}
-                fill="#e3f5ee"
-              />
-              <g stroke="#8095aa" strokeWidth=".9">
-                <line x1="38" x2="340" y1={y.scale(0)} y2={y.scale(0)} />
-                <line y1="14" y2="239" x1={x.scale(0)} x2={x.scale(0)} />
-                <line
-                  x1={x.scale(lineStart)}
-                  y1={y.scale(-lineStart)}
-                  x2={x.scale(lineEnd)}
-                  y2={y.scale(-lineEnd)}
-                  stroke="#52697d"
-                  strokeDasharray="4 3"
-                />
-              </g>
-              <g fontSize="10" fill="#42586e">
-                {ticks(x).map((t) => (
-                  <text key={t} x={x.scale(t)} y="255" textAnchor="middle">
-                    {t}
-                  </text>
-                ))}
-                {ticks(y).map((t) => (
-                  <text key={t} x="34" y={y.scale(t) + 3} textAnchor="end">
-                    {t}
-                  </text>
-                ))}
-              </g>
-              {trail &&
-                path.map((p, i) => {
-                  const prev = path[i - 1];
-                  return (
-                    p && (
-                      <g key={i} opacity={0.3 + (0.7 * (i + 1)) / path.length}>
-                        {prev && (
-                          <line
-                            x1={prev[0]}
-                            y1={prev[1]}
-                            x2={p[0]}
-                            y2={p[1]}
-                            stroke="#713dc2"
-                            strokeWidth="2"
-                          />
-                        )}
-                        <circle cx={p[0]} cy={p[1]} r="2.7" fill="#713dc2">
-                          <title>{history[i].period}</title>
-                        </circle>
-                      </g>
-                    )
-                  );
-                })}
-              {markers.map((r) => {
-                const p = point(r);
-                if (!p) return null;
-                const selected = r === row,
-                  city = r.geography_code === cityCode;
-                return (
-                  <g
-                    key={r.geography_code}
-                    transform={`translate(${p.join(" ")})`}
-                    role="button"
-                    tabIndex={0}
-                    aria-label={
-                      name(r) + " " + horizontal + show(r, xKey) + " " + vertical + show(r, yKey)
-                    }
-                    aria-pressed={selected}
-                    onFocus={() => setHover(r)}
-                    onBlur={() => setHover(undefined)}
-                    onMouseEnter={() => setHover(r)}
-                    onMouseLeave={() => setHover(undefined)}
-                    onClick={() => choose(r)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        choose(r);
-                      }
-                    }}
-                    style={{ cursor: "pointer" }}
-                  >
-                    <circle
-                      r="8"
-                      fill="transparent"
-                      stroke={focus === r || selected ? "#122f51" : "none"}
-                      strokeWidth="1.6"
-                    />
-                    <circle
-                      r={selected ? 5.8 : 4.5}
-                      fill={
-                        city
-                          ? "#172d50"
-                          : r[yKey] != null && r[xKey] + r[yKey] >= 0
-                            ? "#007c79"
-                            : "#be531e"
-                      }
-                      stroke="white"
-                    />
-                    {selected && (
-                      <text
-                        pointerEvents="none"
-                        x={p[0] > 280 ? -10 : 10}
-                        y="-6"
-                        textAnchor={p[0] > 280 ? "end" : "start"}
-                        fontWeight="bold"
-                        fontSize="11"
-                        fill="#102947"
-                        stroke="white"
-                        strokeWidth="3"
-                        paintOrder="stroke"
-                      >
-                        {name(r)}
-                      </text>
-                    )}
-                  </g>
-                );
-              })}
-            </svg>
+            <QuadrantPlot
+              title="人口動態の散布図"
+              balance
+              x={x}
+              y={y}
+              rows={rows}
+              history={history}
+              row={row}
+              focus={focus}
+              cityCode={cityCode}
+              trail={trail}
+              point={point}
+              name={name}
+              describe={(r) =>
+                name(r) + " " + horizontal + show(r, xKey) + " " + vertical + show(r, yKey)
+              }
+              color={(r) => (r[yKey] != null && r[xKey] + r[yKey] >= 0 ? "#007c79" : "#be531e")}
+              setHover={setHover}
+              choose={choose}
+            />
+
             <div style={{ textAlign: "right" }}>
               <b>{horizontal} →</b>
             </div>
@@ -247,7 +141,7 @@ export function FlowMap({
                   <b>{show(focus, k)}</b>
                 </div>
               ))}
-            {trail && path.some(Boolean) && (
+            {trail && history.some(point) && (
               <p>
                 紫の線は{history[0].period}から{row.period}
                 までの変化です。新しいほど濃く表示します。
