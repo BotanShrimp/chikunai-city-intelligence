@@ -34,7 +34,7 @@ GitHubの環境 `production` はブランチ `main` だけに限定する。ア�
 
 ### 公開後の確認
 
-[公開検査](../scripts/check-production.mjs)を再実行する場合、環境変数 `EXPECTED_RELEASE` に公開直前の統計版IDを設定し、`node scripts/check-production.mjs both` を実行する。両サイト、API、統計6件のハッシュ、HTML、Markdown、応答ヘッダーを検査する。
+[公開検査](../scripts/check-production.mjs)を再実行する場合、環境変数 `EXPECTED_RELEASE` に公開直前の統計版IDを設定し、`node scripts/check-production.mjs both` を実行する。両サイト、API、統計7件（旧版6件）のハッシュ、HTML、Markdown、応答ヘッダーを検査する。
 
 [神奈川県](https://kanagawa.chikunai.jp/) の公開件数、横浜市の各ページ（西区など）、公開API、統計6ファイルのハッシュを県ホストで確認する。
 
@@ -42,13 +42,15 @@ PCとスマートフォンで[共有URLとグラフ](seo.md)を確認する。Wo
 
 ## 横浜市の統計を更新する
 
+人口動態の初回追加では旧版6件を配信できるアプリを先にデプロイし、検査完了後に人口分野を更新する。初回は人口動態の新規掲載として記録する。配布元で月別CSVが同年の年間ZIPに置き換わる場合も、12か月の完全性と収録期間を検査する。
+
 人口は毎週火曜07:23、財政は毎月1日10:41（日本時間）にGitHub Actionsで確認する。CloudflareのCron Triggerは使わない。
 
 - 差分だけ確認する場合は、差分だけを確認する場合は、Update municipal dataで `main` を選び、`domain=all`、`publish` オフ、`restore` 空欄、`test_notification` オフで実行する。`full_download` をオンにすると、`actions/cache` からの復元を省略する。原本R2が設定されている場合は、引き続き原本R2を使用する。
 - 統計を公開する場合は、承認後に `CHIKUNAI_DATA_WRITES=true` を設定する。手動で公開するときは `publish` をオンにし、定期公開を有効にするときは `DATA_AUTO_PUBLISH=true` も設定する。
 - 実行後は `refresh` の結果と実行サマリーを確認する。失敗や鮮度警告があった場合は、`notify` の結果とGitHub Issuesを確認する。通常の成功時は通知がスキップされる。通知テストはIssueを作成する場合があるため、承認を受けてから実行する。
 
-原資料のURLとSHA-256が同じなら現行版を維持する。期間短縮・行数減少・未確認の基準変更があれば公開を止め、[一次資料](governance/source-feasibility-report.md)を確認する。更新対象外の分野も再検証し、人口3件・財政3件を一緒に公開する。R2への保存と読み戻し、対応表の照合を経てD1の公開版を更新する。
+原資料のURLとSHA-256が同じなら現行版を維持する。期間短縮・行数減少・未確認の基準変更があれば公開を止め、[一次資料](governance/source-feasibility-report.md)を確認する。更新対象外の分野も再検証し、人口4件・財政3件を一緒に公開する。R2への保存と読み戻し、対応表の照合を経てD1の公開版を更新する。
 
 定期公開だけを止めるには `DATA_AUTO_PUBLISH=false`、手動公開・復旧も止めるには `CHIKUNAI_DATA_WRITES=false` にする。取得自体を止めるにはワークフローを無効化する。進行中の処理の状態は別途確認する。
 

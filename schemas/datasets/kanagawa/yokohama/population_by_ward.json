@@ -22,7 +22,9 @@
       "redistribution_allowed": true,
       "transformation_allowed": true,
       "attribution_text_ja": "出典：横浜市「人口と世帯数の推移」（https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-setai-suii.html）を加工して作成（CC BY 4.0）",
-      "geography_level": ["city"],
+      "geography_level": [
+        "city"
+      ],
       "period_type": "point_in_time_annual",
       "available_period": "1889-01-01..2026-01-01",
       "update_cadence": "年次（各年1月1日現在）",
@@ -59,7 +61,10 @@
       "redistribution_allowed": true,
       "transformation_allowed": true,
       "attribution_text_ja": "出典：横浜市「男女別人口及び世帯数－行政区」（https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/suikei01.html）を加工して作成（CC BY 4.0）",
-      "geography_level": ["city", "ward"],
+      "geography_level": [
+        "city",
+        "ward"
+      ],
       "period_type": "point_in_time_monthly",
       "available_period": "2014-06-01..2026-12-01",
       "update_cadence": "月次（毎月1日現在）",
@@ -84,6 +89,55 @@
         "国勢調査基準の「推計人口」であり、「住民基本台帳登録人口」とは一致しない（別指標として扱うこと）。",
         "2025年10月〜2026年9月分は令和7年（2025年）国勢調査確定値を基礎として遡及改定済（2026年10月7日更新）。国勢調査実施年（5年ごと）の10月前後で基準改定による段差が生じ得る。",
         "過去ファイル（例：2014年6月 e1yokohama1406.csv）では列見出しの括弧が半角 `[人]` かつ日付形式が `YYYY-MM-DD` である一方、最新ファイル（2026年12月 e1yokohama2612.csv）では全角 `［人］` かつ日付形式が `YYYY/M/D` であるため、正規化処理で両方に対応する必要がある。"
+      ]
+    },
+    {
+      "dataset_id": "yokohama_population_dynamics",
+      "theme_id": "D01",
+      "priority": "P0",
+      "dataset_name_ja": "人口動態（月次）－行政区",
+      "dataset_name_en": "Monthly population dynamics",
+      "status": "verified",
+      "publisher": "横浜市 政策経営局 統計情報課",
+      "portal_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.html",
+      "resource_url_pattern": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.files/{FLOWFILE}",
+      "sample_verified_url": "https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.files/2025.zip",
+      "format": "csv",
+      "encoding": "utf-8-sig / cp932",
+      "license_id": "CC-BY-4.0",
+      "license_name": "クリエイティブ・コモンズ 表示 4.0 国際",
+      "license_url": "https://creativecommons.org/licenses/by/4.0/legalcode.ja",
+      "redistribution_allowed": true,
+      "transformation_allowed": true,
+      "attribution_text_ja": "横浜市「人口動態（月次）－行政区」(https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.html) を加工。CC BY 4.0",
+      "geography_level": [
+        "city",
+        "ward"
+      ],
+      "period_type": "monthly",
+      "available_period": "2016-01..2026-11",
+      "update_cadence": "月次",
+      "unit": "人",
+      "columns_verified": [
+        "年月",
+        "全国地方公共団体コード",
+        "市区名",
+        "市外転入",
+        "市外転出",
+        "市外移動増減",
+        "市内転入",
+        "市内転出",
+        "市内移動増減",
+        "その他増減",
+        "社会増減",
+        "出生",
+        "死亡",
+        "自然増減",
+        "人口増減"
+      ],
+      "definition_ja": "届出による出生・死亡、市外・市内移動とその他増減",
+      "known_limitations": [
+        "社会増減にはその他増減を含む。推計人口の基準改定に注意。"
       ]
     }
   ]

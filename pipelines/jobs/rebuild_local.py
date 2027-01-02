@@ -1,4 +1,4 @@
-"""Rebuild the six published series offline and report source changes without switching D1."""
+"""Rebuild the published series offline and report source changes without switching D1."""
 
 import argparse
 import json

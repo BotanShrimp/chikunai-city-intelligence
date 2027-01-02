@@ -6,6 +6,7 @@ import re
 from datetime import datetime
 from pathlib import Path
 
+from pipelines.common.dynamics import annual_flows
 from pipelines.common.geography import municipality_members
 
 
@@ -49,6 +50,7 @@ def validate_sources(ds, registry, raw, *, adapter):
         )
         pattern = (
             re.escape(entry["resource_url_pattern"])
+            .replace(r"\{FLOWFILE\}", r"(?:20[0-9]{2}\.zip|20[0-9]{4}\.csv)")
             .replace(r"\{YYMM\}", r"[0-9]{4}")
             .replace(r"\{YY\}", r"[0-9]{2}")
         )
@@ -98,6 +100,16 @@ def validate_dataset(ds, blob, rid, registry, raw, *, adapter):
     if "file_count" in data:
         require(len(ds["source_files"]) == data["file_count"], path)
     rows = len(data[field])
+    if name == "population_dynamics":
+        records = data["records"]
+        periods = {r["period"] for r in records}
+        codes = {m["code"] for m in members}
+        require(
+            {r["geography_code"] for r in records} == codes
+            and rows == len(periods) * len(codes)
+            and data["annual"] == annual_flows(records, has_wards=len(members) > 1),
+            f"Incomplete coverage or invalid calendar totals: {path}",
+        )
     if field == "dates":
         series = data["series_by_geography"]
         require(

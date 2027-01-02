@@ -140,7 +140,12 @@ export function municipalStore({ DB, DATA_BUCKET }, site, loadVerified, metadata
     assert(datasets.length > 0);
     assert.deepEqual(
       datasets.map((d) => d.dataset_id).sort(),
-      Object.values(site.series).sort(),
+      Object.values(site.series)
+        .filter(
+          (id) =>
+            statements || id !== site.series.dynamics || datasets.some((d) => d.dataset_id === id),
+        )
+        .sort(),
       "Incomplete snapshot",
     );
     const key = "snapshots/" + geo.slice(0, 5) + "/" + geo + "/" + id + "/publication.json";
@@ -167,7 +172,7 @@ export function municipalStore({ DB, DATA_BUCKET }, site, loadVerified, metadata
         const prior = new Map(before.datasets.map((entry) => [entry.path, entry]));
         const changes = [];
         for (const entry of datasets) {
-          const old = prior.get(entry.path);
+          const old = prior.get(entry.path) ?? { period: null, row_count: 0 };
           const sources = new Map((old.source_files ?? []).map((s) => [s.url, s.sha256]));
           const fresh = new Map((entry.source_files ?? []).map((s) => [s.url, s.sha256]));
           const files_changed = [...new Set([...sources.keys(), ...fresh.keys()])].filter(

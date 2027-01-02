@@ -4,6 +4,7 @@
   "features": ["population", "finance", "regionComparison"],
   "extensions": [],
   "series": {
+    "dynamics": "yokohama_population_dynamics",
     "monthly": "yokohama_population_household_monthly_ward",
     "annual": "yokohama_population_household_annual_city",
     "age": "yokohama_population_by_age_annual_ward",

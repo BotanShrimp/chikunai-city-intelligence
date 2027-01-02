@@ -2,6 +2,7 @@ import { seriesPath, type CityContext } from "./municipality";
 import { useEffect, useState } from "react";
 import type { AppRoute } from "./routing";
 import {
+  fetchDynamics,
   fetchCatalog,
   fetchCurrentRelease,
   fetchFinanceGeneralAccount,
@@ -81,6 +82,11 @@ export function usePublicData(route: AppRoute, city: CityContext, pinnedVersion?
     fetchPopulationCityAnnual,
     attempt,
   );
+  const dynamics = useResource(
+    route === "population" ? file("dynamics", popId) : null,
+    fetchDynamics,
+    attempt,
+  );
   const monthly = useResource(file("monthly", popId), fetchPopulationWardMonthly, attempt);
   const age = useResource(file("age", popId), fetchPopulationAgeWard, attempt);
   const ordinary = useResource(file("ordinary", finId), fetchFinanceOrdinaryAccount, attempt);
@@ -90,12 +96,24 @@ export function usePublicData(route: AppRoute, city: CityContext, pinnedVersion?
     attempt,
   );
   const debt = useResource(file("debt", finId), fetchFinanceMunicipalDebt, attempt);
-  const resources = [current, datasets, dictionary, annual, monthly, age, ordinary, general, debt];
+  const resources = [
+    current,
+    datasets,
+    dictionary,
+    annual,
+    dynamics,
+    monthly,
+    age,
+    ordinary,
+    general,
+    debt,
+  ];
   return {
     health: probe.value,
     releaseData: changed ? null : (current.value ?? null),
     datasets: datasets.value?.datasets,
     indicators: dictionary.value?.indicators,
+    dynamics: dynamics.value,
     cityAnnual: annual.value,
     wardMonthly: monthly.value ?? null,
     ageWard: age.value ?? null,

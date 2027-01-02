@@ -52,7 +52,11 @@ export async function buildSummaryRows(
 
   for (const entry of visibleEntries) {
     // Only point-in-time series belong in the latest population summary.
-    if (entry.role === "annual" && (hasMonthly || areaCode !== site.city.code)) continue;
+    if (
+      entry.role === "dynamics" ||
+      (entry.role === "annual" && (hasMonthly || areaCode !== site.city.code))
+    )
+      continue;
 
     const { data } = await download(env, geo, snapshotId, entry);
 

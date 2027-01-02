@@ -23,6 +23,8 @@ from pipelines.sources.kanagawa.yokohama.population import (
 )
 from pipelines.sources.kanagawa.yokohama.wards import CITY_CODE, YOKOHAMA_GEOGRAPHIES
 
+from .dynamics import build_dynamics
+
 
 def _age_group_5y(age_int: int) -> str:
     if age_int >= 100:
@@ -642,4 +644,7 @@ def population_artifacts(
         ],
     }
 
+    manifest["datasets"].append(
+        build_dynamics(raw_dir, pop_out_dir, release_id, generated_at, fetch, refresh)
+    )
     return manifest

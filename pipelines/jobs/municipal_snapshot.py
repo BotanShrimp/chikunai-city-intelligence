@@ -6,7 +6,7 @@ from dataclasses import dataclass
 
 from pipelines.common.adapters import Adapter
 from pipelines.jobs.release_monitor import encode, record_history
-from pipelines.sources.kanagawa.registry import YOKOHAMA
+from pipelines.sources.kanagawa.registry import LEGACY_PATHS, YOKOHAMA
 from pipelines.validation.release import check_id, require, verify_bytes
 
 
@@ -114,7 +114,11 @@ def verify_snapshot(store, rid, *, historical=False, adapter=YOKOHAMA):
     datasets = []
     old = {e["path"]: e for e in manifest["datasets"]}
     require(
-        sorted(old) == sorted(adapter.datasets) and len(manifest["datasets"]) == len(old),
+        (
+            old.keys() == adapter.datasets.keys()
+            or (adapter is YOKOHAMA and old.keys() == LEGACY_PATHS)
+        )
+        and len(manifest["datasets"]) == len(old),
         "Invalid publication paths",
     )
     for part in parts:
@@ -162,7 +166,7 @@ def verify_snapshot(store, rid, *, historical=False, adapter=YOKOHAMA):
                 f"Municipal data mismatch: {path}",
             )
     require(
-        sorted(d["path"] for d in datasets) == sorted(adapter.datasets)
+        sorted(d["path"] for d in datasets) == sorted(old)
         and sorted(manifest["datasets"], key=lambda e: e["path"])
         == sorted(datasets, key=lambda e: e["path"]),
         "Snapshot manifest mismatch",

@@ -12,8 +12,17 @@ export interface PopulationIslandProps {
 
 export function PopulationIsland({ city, version, search = "" }: PopulationIslandProps) {
   const params = useMemo(() => new URLSearchParams(search), [search]);
-  const { cityAnnual, wardMonthly, ageWard, loading, error, unavailable, changed, retry } =
-    usePublicData("population", city, version);
+  const {
+    dynamics,
+    cityAnnual,
+    wardMonthly,
+    ageWard,
+    loading,
+    error,
+    unavailable,
+    changed,
+    retry,
+  } = usePublicData("population", city, version);
 
   return (
     <IslandFrame city={city}>
@@ -27,6 +36,8 @@ export function PopulationIsland({ city, version, search = "" }: PopulationIslan
       {loading && <IslandFallback />}
       {!loading && cityAnnual && wardMonthly && ageWard && (
         <PopulationPage
+          dynamics={dynamics}
+          params={params}
           cityAnnual={cityAnnual}
           wardMonthly={wardMonthly}
           ageWard={ageWard}

@@ -17,13 +17,16 @@
 
 [地域から探す](https://kanagawa.chikunai.jp/yokohama/regions/)と[テーマから探す](https://kanagawa.chikunai.jp/yokohama/themes/)のどちらからでも調べられます。選択条件はURLで共有できます。画面の数値は更新されるため、記事や調査で同じ数値を再現したい場合は、公開版IDと版別ファイルのURLも記録してください。
 
-## 公開データ6件と読み方
+## データ7件と読み方
 
 | 人口・世帯 | 市の財政 |
 |---|---|
 | [1889年からの市全体の年次推移](https://kanagawa.chikunai.jp/yokohama/data/population-annual/) | [一般会計の予算・決算](https://kanagawa.chikunai.jp/yokohama/data/general-account/) |
 | [市・18区の月次推計人口と世帯数](https://kanagawa.chikunai.jp/yokohama/data/population-monthly/) | [普通会計の決算](https://kanagawa.chikunai.jp/yokohama/data/ordinary-account/) |
 | [年齢別人口と高齢化率](https://kanagawa.chikunai.jp/yokohama/data/population-age/) | [全会計の市債現在高](https://kanagawa.chikunai.jp/yokohama/data/municipal-debt/) |
+| [市・区別の人口動態](https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.html) | |
+
+人口動態を含む版では「人口・世帯」で「人口増減の要因」「増減の地域比較」を選べます。月次は2016年1月から、暦年は12か月そろった年だけです。人口1,000人当たりの分母は月次推計人口の期首値です。最新人口の表示は従来どおり最新月を使います。社会増減には市外移動差、市内他区との移動差、その他増減を含みます。国勢調査の基準改定などで推計人口の差と届出による増減が一致しない場合は両方を表示します。
 
 - 国勢調査を基準とする推計人口と住民基本台帳人口は別の指標です。時点を比較する際は基準となる国勢調査と暫定値の表示を確認してください。
 - 高齢化率は65歳以上の人口を年齢が判明した人口で割って求めます。年齢不詳の人数を明示し、欠損値をゼロに置き換えません。
@@ -152,7 +155,7 @@ npm run check:workers
 ```
 
 - `npm run test:release` は反映済みの実データでHTML、Markdown、版別ダウンロード、グラフを確認します。`check:workers` の後に `npm run test:deployment` を実行すると、両アプリの配信候補をローカルで検証できます。
-- `npm run rebuild:local` はキャッシュ済み原資料から6件をオフラインで再計算します。出力先は `data/staging/rebuild/` で、現行版は変更しません。`npm run rebuild:local -- --install` で生成済みローカル版を更新できます。
+- `npm run rebuild:local` はキャッシュ済み原資料から7件をオフラインで再計算します。出力先は `data/staging/rebuild/` で、現行版は変更しません。`npm run rebuild:local -- --install` で生成済みローカル版を更新できます。
 - `npm run storage:local -- apply` と `npm run storage:local -- check` は、同じローカルD1・R2で[自治体別の保存と復旧](docs/architecture.md)を検証します。反映した版はプレビューでも使います。
 - 自治体版の取り込み後、`npm run build` と `npm run test:snapshots` で横浜市のデータを使って共通画面・API・SEOを検証します。
 - `npm run check:rollback` はローカルの現行版と前版を使い、統計の公開と復旧をメモリ上で検証します。[運用手順](docs/deployment.md)を参照してください。
@@ -168,10 +171,10 @@ npm run check:workers
 
 公開せずに全分野の差分を確認するには、GitHub Actionsの **Update municipal data → Run workflow** で `main` を選び、`domain` を `all`、`publish` をオフにします。キャッシュを使わず取得する場合は `full_download` をオンにします。復旧用の入力欄は空にし、通知テストはオフにしてください。
 
-原資料のURLとSHA-256を比較し、対象期間や行数が減っていれば公開を止めます。分野別の更新でも他方のデータを再検証し、6件を一つの版にまとめます。原資料に変更がなければ現行版を維持します。変更分野だけを保存し、自治体版を公開します。横浜市APIは6件を同じ版IDで返します。定期公開にはproduction環境で `CHIKUNAI_DATA_WRITES` と `DATA_AUTO_PUBLISH` の両方が `true` であることが必要です。本番配信や更新中断時の対応は[運用・復旧手順](docs/deployment.md)を参照してください。
+原資料のURLとSHA-256を比較し、対象期間や行数が減っていれば公開を止めます。分野別の更新でも他方のデータを再検証し、7件を一つの版にまとめます。原資料に変更がなければ現行版を維持します。変更分野だけを保存し、自治体版を公開します。横浜市APIは7件を同じ版IDで返します。定期公開にはproduction環境で `CHIKUNAI_DATA_WRITES` と `DATA_AUTO_PUBLISH` の両方が `true` であることが必要です。本番配信や更新中断時の対応は[運用・復旧手順](docs/deployment.md)を参照してください。
 
 ## 今後の展開とライセンス
 
 現在の公開対象は横浜市と18区です。神奈川県内のほかの市町村については、定義の比較可能性、利用条件、原資料の整備状況を確認しながら対象を広げます。[提案書](PROPOSAL.md)・[アーキテクチャ設計書](docs/architecture.md)・[配信構成](docs/decisions/0003-chikunai-workers.md)・[Astro採用の経緯](docs/decisions/0005-astro-react.md)を参照してください。
 
-独自のコード、スキーマ、文書には[Apache License 2.0](LICENSE)を適用します。[NOTICE](NOTICE)も参照してください。横浜市の公開データ6件はCC BY 4.0です。再利用の際は横浜市の出典、原資料とライセンスへのリンク、加工内容を明記し、[データセット台帳](schemas/datasets/)で個別の利用条件を確認してください。
+独自のコード、スキーマ、文書には[Apache License 2.0](LICENSE)を適用します。[NOTICE](NOTICE)も参照してください。横浜市の公開データ7件はCC BY 4.0です。再利用の際は横浜市の出典、原資料とライセンスへのリンク、加工内容を明記し、[データセット台帳](schemas/datasets/)で個別の利用条件を確認してください。

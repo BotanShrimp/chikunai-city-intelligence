@@ -272,7 +272,9 @@ def test_snapshot_refresh(monkeypatch, domain):
     initial = store.objects.copy()
     update(full_release(NEXT, changed, domain), store, domain=domain)
     state = verify_snapshot(store, NEXT)
-    assert len(store.objects) - len(initial) == 1 + 4 * len(changed)
+    assert len(store.objects) - len(initial) == 1 + sum(
+        5 if d == "population" else 4 for d in changed
+    )
     assert state.revision == 2 and active(store) == NEXT
     for part, version in state.versions.items():
         assert version == (NEXT if part in changed else FIRST)
@@ -280,7 +282,7 @@ def test_snapshot_refresh(monkeypatch, domain):
             part in changed
         )
     assert all(store.read(k) == v for k, v in initial.items())
-    assert len(store.sql("SELECT * FROM snapshot_files")) == 12
+    assert len(store.sql("SELECT * FROM snapshot_files")) == 14
 
 
 @pytest.mark.parametrize("fault", ["missing", "digest", "pointer", "batch", "upload"])

@@ -338,9 +338,11 @@ export function MethodologyPage({
                             {catalog.find((d) => d.path === change.path)?.label ?? change.path}
                           </strong>
                           <p>
-                            {change.before === change.after
-                              ? change.after
-                              : `${change.before} → ${change.after}`}
+                            {change.before == null
+                              ? "新規掲載 " + change.after
+                              : change.before === change.after
+                                ? change.after
+                                : `${change.before} → ${change.after}`}
                           </p>
                           <p>
                             原資料の変更 {change.files_changed} 件 · 行数の増減{" "}

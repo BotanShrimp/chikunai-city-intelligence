@@ -8,10 +8,12 @@ from pathlib import Path
 
 import duckdb
 
+from pipelines.common.dynamics import FIELDS as FLOW_FIELDS
 from pipelines.common.geography import GEOGRAPHIES, municipality_members, validate
 
 ROOT = Path(__file__).resolve().parents[2]
 FIELDS = {
+    "population_dynamics": FLOW_FIELDS,
     "population_city_annual": ("population", "households"),
     "population_age_ward": (
         "total_reported",
@@ -72,6 +74,11 @@ def observations(kind, data, members):
             raise ValueError("Region mismatch")
         return geo
 
+    if kind == "population_dynamics":
+        for item in data["records"]:
+            for field in FLOW_FIELDS:
+                yield row(lookup[item["geography_code"]], item["period"], field, item[field])
+        return
     if kind == "population_ward_monthly":
         basis = data.get("census_basis")
         series = data["series_by_geography"]

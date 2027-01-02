@@ -10,7 +10,10 @@ def overdue(datasets, today):
     for ds in datasets:
         path = ds["path"]
         end = ds["period"].split("..")[-1]
-        if path.startswith("finance/"):
+        if path.endswith("/population_dynamics.json"):
+            last = date.fromisoformat(end + "-01")
+            deadline = date(last.year + (last.month + 1) // 12, (last.month + 1) % 12 + 1, 21)
+        elif path.startswith("finance/"):
             deadline = date(int(end.removeprefix("FY")) + 3, 1, 1)
         else:
             last = date.fromisoformat(end)
@@ -31,7 +34,7 @@ def record_history(previous, candidate):
     old = {d["path"]: d for d in previous["datasets"]}
     changes = []
     for ds in candidate["datasets"]:
-        prior = old[ds["path"]]
+        prior = old.get(ds["path"], {"source_files": [], "period": None, "row_count": 0})
         sources = {s["url"]: s["sha256"] for s in prior["source_files"]}
         fresh = {s["url"]: s["sha256"] for s in ds["source_files"]}
         count = sum(sources.get(k) != fresh.get(k) for k in sources.keys() | fresh.keys())

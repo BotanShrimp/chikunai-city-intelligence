@@ -12,11 +12,8 @@ export interface WardCompareIslandProps {
 
 export function WardCompareIsland({ city, version, search = "" }: WardCompareIslandProps) {
   const params = useMemo(() => new URLSearchParams(search), [search]);
-  const { wardMonthly, ageWard, loading, error, unavailable, changed, retry } = usePublicData(
-    "wards",
-    city,
-    version,
-  );
+  const { releaseData, wardMonthly, ageWard, loading, error, unavailable, changed, retry } =
+    usePublicData("wards", city, version);
 
   return (
     <IslandFrame city={city}>
@@ -30,6 +27,9 @@ export function WardCompareIsland({ city, version, search = "" }: WardCompareIsl
       {loading && <IslandFallback />}
       {!loading && wardMonthly && ageWard && (
         <WardComparisonPage
+          hasDynamics={releaseData?.manifest.datasets.some(
+            (d) => d.dataset_id === city.series.dynamics && d.status === "published",
+          )}
           wardMonthly={wardMonthly}
           ageWard={ageWard}
           initialCompare={params.get("compare")}

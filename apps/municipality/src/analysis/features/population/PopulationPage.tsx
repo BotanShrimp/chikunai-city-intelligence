@@ -1,3 +1,5 @@
+import { DynamicsView } from "./DynamicsView";
+import type { Dynamics } from "../../lib/api";
 import { useCity } from "../../lib/cityContext";
 import { sourceDate } from "../../lib/sourceDate";
 import { ageLabel, monthlyLabel } from "../../lib/populationBasis";
@@ -12,6 +14,8 @@ import type {
 } from "../../lib/api";
 
 interface PopulationPageProps {
+  dynamics?: Dynamics;
+  params?: URLSearchParams;
   cityAnnual: PopulationCityAnnualPayload;
   wardMonthly: PopulationWardMonthlyPayload;
   ageWard: PopulationAgeWardPayload;
@@ -31,6 +35,8 @@ function formatSigned(val: number | null | undefined, suffix = ""): string {
 }
 
 export function PopulationPage({
+  dynamics,
+  params,
   cityAnnual,
   wardMonthly,
   ageWard,
@@ -47,9 +53,15 @@ export function PopulationPage({
   );
 
   const [view, setView] = useState(
-    initialView === "age" || initialView === "city" ? initialView : "monthly",
+    (dynamics &&
+      (initialView === "dynamics" || (initialView === "quadrant" && city.wards.length >= 2))) ||
+      initialView === "age" ||
+      initialView === "city"
+      ? initialView
+      : "monthly",
   );
   useEffect(() => {
+    if (view === "dynamics" || view === "quadrant") return;
     syncParams(city, "population", { ward: selectedGeoCode, view });
   }, [selectedGeoCode, view]);
   const monthly = wardMonthly.latest_summary.find(
@@ -305,8 +317,8 @@ export function PopulationPage({
     </div>
   );
 
-  return (
-    <div className="space-y-8">
+  const navigation = (
+    <>
       <h1 id="main-heading" tabIndex={-1}>
         人口と世帯
       </h1>
@@ -316,7 +328,46 @@ export function PopulationPage({
             {["月別推移", "年齢構成", "市全体の長期推移・人口ピラミッド"][i]}
           </button>
         ))}
+        {dynamics && (
+          <button
+            type="button"
+            aria-pressed={view === "dynamics"}
+            onClick={() => setView("dynamics")}
+          >
+            人口増減の要因
+          </button>
+        )}
+        {dynamics && city.wards.length >= 2 && (
+          <button
+            type="button"
+            aria-pressed={view === "quadrant"}
+            onClick={() => setView("quadrant")}
+          >
+            増減の地域比較
+          </button>
+        )}
       </div>
+    </>
+  );
+  if (dynamics && (view === "dynamics" || view === "quadrant")) {
+    return (
+      <div className="space-y-8">
+        {navigation}
+        <DynamicsView
+          data={dynamics}
+          monthly={wardMonthly}
+          code={selectedGeoCode}
+          select={setSelectedGeoCode}
+          view={view}
+          params={params}
+          switchView={setView}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-8">
+      {navigation}
       <details className="rounded-lg border border-slate-200 bg-white px-4 py-3 text-sm text-slate-700">
         <summary className="cursor-pointer font-semibold">
           同じ日付でも人口が異なるのはなぜ？

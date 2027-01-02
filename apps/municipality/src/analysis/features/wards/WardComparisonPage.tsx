@@ -8,6 +8,7 @@ import { buildPath, syncParams } from "../../lib/routing";
 import type { PopulationAgeWardPayload, PopulationWardMonthlyPayload } from "../../lib/api";
 
 interface WardComparisonPageProps {
+  hasDynamics?: boolean;
   wardMonthly: PopulationWardMonthlyPayload;
   ageWard: PopulationAgeWardPayload;
   initialCompare?: string | null;
@@ -46,6 +47,7 @@ function formatPct(val: number | null, signed = false): string {
 }
 
 export function WardComparisonPage({
+  hasDynamics,
   wardMonthly,
   ageWard,
   initialMetric,
@@ -282,6 +284,14 @@ export function WardComparisonPage({
       <h1 id="main-heading" tabIndex={-1}>
         {city.wards.length}区を比較する
       </h1>
+      {hasDynamics && (
+        <a
+          className="action"
+          href={buildPath(city, "population", { view: "quadrant", ward: chosen[0] })}
+        >
+          自然増減と社会増減を比較する →
+        </a>
+      )}
       <section>
         <div className="lineup">
           <h2>比較する区を選択（最大4区）</h2>

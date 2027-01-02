@@ -1,4 +1,5 @@
 export const roleDetails: Record<string, { label: string; slug: string; domain: string }> = {
+  dynamics: { label: "人口動態（月次・暦年）", slug: "population-dynamics", domain: "population" },
   monthly: { label: "人口・世帯（月次）", slug: "population-monthly", domain: "population" },
   annual: { label: "人口・世帯（年次）", slug: "population-annual", domain: "population" },
   age: { label: "年齢別人口", slug: "population-age", domain: "population" },

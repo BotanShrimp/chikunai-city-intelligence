@@ -108,6 +108,7 @@ def test_yokohama_series_match_reviewed_contract():
     config = json.loads(Path("municipalities/kanagawa/yokohama/municipality.json").read_text())
     roles = {
         "monthly": "population_ward_monthly",
+        "dynamics": "population_dynamics",
         "annual": "population_city_annual",
         "age": "population_age_ward",
         "general": "finance_general_account",

@@ -12,6 +12,7 @@ from pipelines.jobs.municipal_snapshot import Baseline, prepare, verify_snapshot
 from pipelines.jobs.publish_release import active, publish
 from pipelines.jobs.refresh import DOMAINS
 from pipelines.jobs.release_monitor import encode, overdue
+from pipelines.sources.kanagawa.registry import DYNAMICS, LEGACY_PATHS
 from pipelines.validation.release import (
     DATASETS,
     check_id,
@@ -22,14 +23,21 @@ from pipelines.validation.release import (
 
 
 def changes(previous, candidate):
-    def index(manifest):
+    def index(manifest, allowed):
         datasets = manifest["datasets"]
-        require(sorted(d["path"] for d in datasets) == sorted(DATASETS), "Dataset list changed")
+        require(sorted(d["path"] for d in datasets) == sorted(allowed), "Dataset list changed")
         return {d["path"]: d for d in datasets}
 
-    before = index(previous)
+    paths = {d["path"] for d in previous["datasets"]}
+    before = index(previous, LEGACY_PATHS if paths == LEGACY_PATHS else DATASETS)
+    expected = set(DATASETS)
+    if paths == LEGACY_PATHS and not any(d["path"] == DYNAMICS for d in candidate["datasets"]):
+        expected = paths  # Finance refresh before the first dynamics publication.
     changed = []
-    for path, new in index(candidate).items():
+    for path, new in index(candidate, expected).items():
+        if path == DYNAMICS and path not in before:
+            changed.append(path)
+            continue
         old = before[path]
         start, end = old["period"].split("..")
         first, last = new["period"].split("..")
@@ -40,7 +48,11 @@ def changes(previous, candidate):
         )
         sources = {s["url"]: s["sha256"] for s in old["source_files"]}
         fresh = {s["url"]: s["sha256"] for s in new["source_files"]}
-        require(sources and sources.keys() <= fresh.keys(), f"Source removed: {path}")
+        removed = sources.keys() - fresh.keys()
+        if path == DYNAMICS:
+            # The publisher replaces monthly CSVs with an annual ZIP after December.
+            removed = {u for u in removed if not (u.endswith(".csv") and u[:-6] + ".zip" in fresh)}
+        require(sources and not removed, f"Source removed: {path}")
         if sources != fresh:
             changed.append(path)
     return changed
@@ -104,7 +116,7 @@ def update(release, store=None, *, domain="all", alerts=None, bootstrap=False):
         supplied = {d["path"]: d for d in candidate["datasets"]}
         merged = {
             **candidate,
-            "datasets": [supplied.get(d["path"], d) for d in previous["datasets"]],
+            "datasets": list(({d["path"]: d for d in previous["datasets"]} | supplied).values()),
         }
         diff = changes(previous, merged)
     else:

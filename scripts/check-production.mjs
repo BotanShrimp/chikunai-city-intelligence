@@ -72,8 +72,20 @@ assert.equal(manifest.schema_version, "2.0");
 assert.equal(manifest.municipality_code, "141003");
 assert(!("publication" in manifest));
 assert.deepEqual((await (await get(city + "/api/v1/releases/" + id)).json()).manifest, manifest);
-assert.equal(manifest.datasets.length, 6);
-assert.equal(new Set(manifest.datasets.map((d) => d.path)).size, 6);
+const paths = manifest.datasets.map((d) => d.path);
+const hasDynamics = paths.includes("population/population_dynamics.json");
+assert.deepEqual(
+  paths.sort(),
+  [
+    "population/population_ward_monthly.json",
+    "population/population_city_annual.json",
+    "population/population_age_ward.json",
+    "finance/finance_ordinary_account.json",
+    "finance/finance_general_account.json",
+    "finance/finance_municipal_debt.json",
+    ...(hasDynamics ? ["population/population_dynamics.json"] : []),
+  ].sort(),
+);
 // Allow time for DNS and TLS on the first custom domain deployment.
 const directory = await (await get(kanagawa + "/", scope === "local" ? 3 : 30)).text();
 assert(directory.includes('href="/yokohama/"'));
@@ -82,7 +94,7 @@ const robots = await (await get(kanagawa + "/robots.txt")).text();
 assert(robots.includes(sitemapMarker));
 const sitemap = await (await get(scoped + "/sitemap.xml")).text();
 const urls = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-assert.equal(new Set(urls).size, 32);
+assert.equal(new Set(urls).size, hasDynamics ? 33 : 32);
 assert(urls.every((url) => url.startsWith(canonical + "/") && !url.includes("/regions/yokohama/")));
 for (const base of new Set([city, scoped])) {
   assert.equal(await (await get(base + "/sitemap.xml")).text(), sitemap);
@@ -122,4 +134,4 @@ for (const path of ["population", "finance", "regions/aoba", "data"]) {
   assert(md.includes(canonical + url) && md.includes(id) && md.includes("CC BY 4.0"));
   assert(!md.includes("一部または全部の公開統計を取得できません"));
 }
-console.log(scope, id, "headers, documents, API and six downloads verified");
+console.log(scope, id, "headers, documents, API and downloads verified");

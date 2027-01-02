@@ -17,14 +17,16 @@
 
 Browse [regions](https://kanagawa.chikunai.jp/yokohama/regions/) or [themes](https://kanagawa.chikunai.jp/yokohama/themes/). Share the page URL to preserve selections. For a reproducible citation, also record the release ID and the versioned file URL. A dashboard link can show newer data after an update.
 
-## Six published datasets
+## Seven datasets
 
 | Population and households | Municipal finance |
 |---|---|
 | [Annual city totals since 1889](https://kanagawa.chikunai.jp/yokohama/data/population-annual/) | [General account budgets and settlements](https://kanagawa.chikunai.jp/yokohama/data/general-account/) |
 | [Monthly city and ward estimates](https://kanagawa.chikunai.jp/yokohama/data/population-monthly/) | [Ordinary account settlements](https://kanagawa.chikunai.jp/yokohama/data/ordinary-account/) |
 | [Annual population by age](https://kanagawa.chikunai.jp/yokohama/data/population-age/) | [Outstanding municipal debt across all accounts](https://kanagawa.chikunai.jp/yokohama/data/municipal-debt/) |
+| [Monthly population dynamics](https://www.city.yokohama.lg.jp/city-info/yokohamashi/tokei-chosa/portal/opendata/jinko-dotai-tsuki.html) | |
 
+- Releases with population dynamics use the monthly estimate at the start of each period for rates per 1,000. Calendar totals require all twelve months.
 - Census-based population estimates and resident register counts are separate measures. Check the census base and provisional status before comparing dates.
 - The share aged 65 or older uses the population of known age as its denominator. Unknown ages and missing values are never silently counted as zero.
 - Finance is citywide. No city totals are apportioned to wards. General and ordinary accounts, initial budgets and settlements remain distinct.
@@ -132,7 +134,7 @@ npm run check:workers
 ```
 
 - `npm run test:release` checks the loaded release, HTML, Markdown, versioned downloads and charts. After `check:workers`, run `npm run test:deployment` to exercise both deployment candidates locally.
-- `npm run rebuild:local` recalculates all six datasets offline in `data/staging/rebuild/`. It requires cached sources and leaves the active release unchanged. Pass `-- --install` to install the verified staging release locally; use `storage:local -- apply` to publish it to the new local store.
+- `npm run rebuild:local` recalculates all seven datasets offline in `data/staging/rebuild/`. It requires cached sources and leaves the active release unchanged. Pass `-- --install` to install the verified staging release locally; use `storage:local -- apply` to publish it to the new local store.
 - `npm run storage:local -- apply` and `npm run storage:local -- check` exercise [municipality snapshots](docs/architecture.md) in shared local D1 and R2 and update the local preview on apply.
 - After importing the local snapshot and running `npm run build`, run `npm run test:snapshots` to check the shared pages, API and metadata against Yokohama data.
 - `npm run check:rollback` tests publication and rollback in memory. It requires the current and a previous local data release. See [operations](docs/deployment.md).
@@ -154,4 +156,4 @@ The updater compares source URLs and SHA-256 hashes. It rejects shrinking covera
 
 Yokohama is the first municipality in service. Expansion across Kanagawa depends on comparable definitions, verified licenses and local source coverage. Read the [proposal](PROPOSAL.md), [architecture](docs/architecture.md), [Worker boundaries](docs/decisions/0003-chikunai-workers.md) and [Astro decision](docs/decisions/0005-astro-react.md).
 
-Original code, schemas and documentation are licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE). The six Yokohama datasets use CC BY 4.0. Cite the City of Yokohama, link to the original dataset and license, and describe any modifications. Check the [source registry](schemas/datasets/) for the terms of each dataset.
+Original code, schemas and documentation are licensed under [Apache 2.0](LICENSE). See [NOTICE](NOTICE). The seven Yokohama datasets use CC BY 4.0. Cite the City of Yokohama, link to the original dataset and license, and describe any modifications. Check the [source registry](schemas/datasets/) for the terms of each dataset.

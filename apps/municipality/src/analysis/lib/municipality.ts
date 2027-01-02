@@ -28,7 +28,7 @@ export function seriesPath(
   role: string,
 ) {
   if (!version || !/^\d{8}T\d{6}Z-[a-f0-9]{8}$/.test(version)) return null;
-  const domain = ["monthly", "annual", "age"].includes(role) ? "population" : "finance";
+  const domain = ["dynamics", "monthly", "annual", "age"].includes(role) ? "population" : "finance";
   const id = city.series[role];
   if (!id || !city.features.includes(domain)) return null;
   const entry = entries.find(

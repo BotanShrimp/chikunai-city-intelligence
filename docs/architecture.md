@@ -79,7 +79,7 @@ npm workspacesでアプリと共有パッケージを管理し、Pythonはuvの�
 
 [都道府県別台帳](../schemas/geographies/)を正本とし、[全国版](../schemas/geographies.json)を生成する。横浜市の内部IDは `jp-141003`、自治体コードは文字列の `141003`、slugは `yokohama`。用途を分け、名称やslugを統計の結合キーに使わない。市町村と東京特別区の親は都道府県、行政区の親は市。横浜市の親は神奈川県（`jp-140007`）。有効期間は開始日を含み終了日を含まない。基準日の既定値はUTCの当日。
 
-[横浜市の設定](../municipalities/kanagawa/yokohama/municipality.json)では、機能名と各系列のデータセットIDを対応付ける。人口・財政の6件は[共通データセット定義](../packages/domain/datasets.ts)とD1で管理する。
+[横浜市の設定](../municipalities/kanagawa/yokohama/municipality.json)では、機能名と各系列のデータセットIDを対応付ける。人口・財政の7件は[共通データセット定義](../packages/domain/datasets.ts)とD1で管理する。
 
 ```json
 {
@@ -105,7 +105,7 @@ npm workspacesでアプリと共有パッケージを管理し、Pythonはuvの�
 | 地域 | [TypeScript](../packages/domain/index.ts)は[明示した配信対象](../municipalities/index.ts)だけを登録。[Python](../pipelines/common/geography.py)と[DuckDB](../schemas/analytics.sql)も都道府県・市町村・特別区・行政区に対応                                                                                                                          | 基準日時点の有効性、コード、所属を同一の台帳で検証                                                     |
 | 配信 | [Worker](../apps/municipality/worker.ts)が登録ホストを解決し、[共通処理](../apps/municipality/src/server/snapshots.ts)で自治体版の経路と画面生成を扱い、[ストレージ](../apps/municipality/src/server/snapshot-store.ts)、[API](../apps/municipality/src/server/snapshot-api.ts)、[読み取り制限](../apps/municipality/src/server/protection.ts)を分離 | 県・自治体の増加時も同一Workerと共通処理のまま配信対象を追加                                           |
 | 表示 | [Portal](../apps/portal/src/pages/index.astro)と[共通レイアウト](../apps/municipality/src/layouts/MunicipalityLayout.astro)・`pages/[municipality]/`のファイルベースルーティングを使用                                                                                                                                                               | 自治体ごとに公開系列に応じたReact Islandsだけをマウント。新しい自治体に横浜市の指標辞書を流用しない    |
-| 資料 | [公開検証](../pipelines/validation/release.py)は横浜市の6件が前提                                                                                                                                                                                                                                                                                    | 必須系列、原資料、許諾、期間と検証規則を自治体・分野ごとに登録。列変換や市債の照合例外は対象資料に限定 |
+| 資料 | [公開検証](../pipelines/validation/release.py)は横浜市の7件が前提                                                                                                                                                                                                                                                                                    | 必須系列、原資料、許諾、期間と検証規則を自治体・分野ごとに登録。列変換や市債の照合例外は対象資料に限定 |
 
 ### 4.2 機能の公開判定
 
@@ -167,7 +167,7 @@ URLを共有可能な選択状態の正本とする。戻る・進む操作を�
 
 取得元固有の列名や日付形式はアダプターで正規化し、[分析SQL](../schemas/analytics.sql)の地域・観測モデルに変換する。Parquetはローカル分析用に分け、配信用JSONには年齢階級や財政科目の階層を保持する。観測の重複、期間短縮、行数減少、原資料消失、未確認の基準変更は自動公開を止めて調べる。
 
-横浜市では現行の6件を必須集合とする。財政の合計照合は現行の許容差1千円と確認済みの市債例外を維持する。他自治体には横浜市固有の例外を適用しない。必要系列と許容差は資料契約ごとに定める。
+横浜市では新規生成時は7件を必須とし、人口動態のない旧版6件も読み取れる。人口動態の収支と暦年集計は共通処理で検証する。行政区がない自治体は区間移動を対象外（null）とし、区比較を表示しない。財政の合計照合は現行の許容差1千円と確認済みの市債例外を維持する。他自治体には横浜市固有の例外を適用しない。必要系列と許容差は資料契約ごとに定める。
 
 ### 6.2 保存先
 

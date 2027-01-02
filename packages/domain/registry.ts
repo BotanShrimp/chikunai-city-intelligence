@@ -2,7 +2,7 @@ import type { Region, Site } from "@chikunai/contracts";
 
 export const portalHost = "www.chikunai.jp";
 const requirements = {
-  population: ["monthly", "annual", "age"],
+  population: ["monthly", "annual", "age", "dynamics"],
   finance: ["general", "ordinary", "debt"],
   regionComparison: ["monthly"],
 } as const;

@@ -45,15 +45,15 @@ test("prefecture scope, unpublished routes and redirects", async ({ request }) =
   }
 });
 
-test("33 legacy pages map to 32 pages and one redirect with published Markdown summaries", async ({
+test("34 legacy pages map to 33 pages and one redirect with published Markdown summaries", async ({
   request,
 }) => {
-  const xml = await (await request.get("/sitemap.xml")).text();
+  const xml = await (await request.get(prefix + "/sitemap.xml")).text();
   const paths = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => {
     expect(m[1].startsWith("https://kanagawa.chikunai.jp/yokohama/")).toBe(true);
     return new URL(m[1]).pathname.slice("/yokohama".length);
   });
-  expect(paths).toHaveLength(32);
+  expect(paths).toHaveLength(33);
   expect(paths).not.toContain("/regions/yokohama/");
   paths.push("/regions/yokohama/");
   let count = 0;
@@ -86,12 +86,14 @@ test("33 legacy pages map to 32 pages and one redirect with published Markdown s
       count++;
     }
   }
-  expect(count).toBe(31);
+  expect(count).toBe(32);
 });
 
-test("both URLs deliver identical API v1 and all six versioned files", async ({ request }) => {
+test("both URLs deliver identical API v1 and all seven versioned files", async ({ request }) => {
   const get = (path: string) => request.get(prefix + path, { headers });
-  const { release, manifest } = await (await request.get("/api/v1/releases/current")).json();
+  const { release, manifest } = await (
+    await request.get(prefix + "/api/v1/releases/current")
+  ).json();
   for (const path of [
     "catalog",
     "indicators",
@@ -99,17 +101,17 @@ test("both URLs deliver identical API v1 and all six versioned files", async ({ 
     "releases/" + release.release_id,
   ]) {
     const url = "/api/v1/" + path;
-    expect(await (await get(url)).json()).toEqual(await (await request.get(url)).json());
+    expect(await (await get(url)).json()).toEqual(await (await request.get(prefix + url)).json());
   }
   expect((await get("/api/v1/health")).status()).toBe(200);
   for (const path of ["/llms.txt", "/ai"])
     expect(await (await get(path)).text()).toContain(
       "kanagawa.chikunai.jp/yokohama/api/v1/releases/current",
     );
-  expect(manifest.datasets).toHaveLength(6);
+  expect(manifest.datasets).toHaveLength(7);
   for (const entry of manifest.datasets) {
     const url = "/data/v1/" + release.release_id + "/" + entry.path;
-    const before = await request.get(url),
+    const before = await request.get(prefix + url),
       after = await get(url);
     expect(after.status()).toBe(200);
     expect((await before.body()).equals(await after.body())).toBe(true);
@@ -229,8 +231,8 @@ test("localhost regional navigation and shared layout", async ({ page }) => {
   expect((await page.goto(host + "/regions/aoba/"))?.status()).toBe(404);
   await page.goto(host + "/yokohama/regions/aoba/");
   await expect(page).toHaveURL(host + "/yokohama/regions/aoba/");
-  await page.goto("http://yokohama.localhost:4392/regions/aoba/");
   await expect(page.locator("h1")).toHaveText("青葉区");
+  expect((await page.goto("http://yokohama.localhost:4392/regions/aoba/"))?.status()).toBe(404);
   for (const width of [1440, 375]) {
     await page.setViewportSize({ width, height: 850 });
     await page.goto(host + "/");

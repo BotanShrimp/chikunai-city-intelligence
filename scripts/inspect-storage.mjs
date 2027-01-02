@@ -37,7 +37,10 @@ async function inspectData() {
   const [query] = await api("d1/database/" + db[0].uuid + "/query", "D1 SELECT", sql);
   const rows = query.results;
   check(
-    query.success && query.meta.rows_written === 0 && rows.length === 6,
+    query.success &&
+      query.meta.rows_written === 0 &&
+      rows.length ===
+        (rows.some((row) => row.path === "population/population_dynamics.json") ? 7 : 6),
     "Unexpected publication state",
   );
   const id = rows[0].release_id;
@@ -56,7 +59,7 @@ async function inspectData() {
   check(
     manifest.geography === "jp-141003" &&
       manifest.release_id === id &&
-      manifest.datasets.length === 6 &&
+      manifest.datasets.length === rows.length &&
       manifest.schema_version === "2.0" &&
       manifest.municipality_code === "141003" &&
       manifest.is_fixture === false &&
@@ -84,7 +87,7 @@ async function inspectData() {
       "R2 integrity error",
     );
   }
-  console.log(bucket, "GET OK: snapshot and six verified files");
+  console.log(bucket, "GET OK: snapshot and verified files");
 }
 async function inspectBindings() {
   for (const [name, config] of Object.entries(targets)) {

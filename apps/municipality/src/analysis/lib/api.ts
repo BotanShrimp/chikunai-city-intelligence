@@ -71,7 +71,7 @@ export interface CurrentReleaseResponse {
       generated_at: string;
       changes: Array<{
         path: string;
-        before: string;
+        before: string | null;
         after: string;
         files_changed: number;
         row_delta: number;
@@ -142,6 +142,34 @@ export interface WardLatestSummary {
   yoy_population_change: number | null;
   yoy_population_change_pct: number | null;
 }
+
+export type Measure =
+  | "external_in"
+  | "external_out"
+  | "external"
+  | "internal_in"
+  | "internal_out"
+  | "internal"
+  | "other"
+  | "social"
+  | "births"
+  | "deaths"
+  | "natural"
+  | "total";
+type InternalMeasure = Extract<Measure, `internal${string}`>;
+export type Flow = Record<Exclude<Measure, InternalMeasure>, number> &
+  Record<InternalMeasure, number | null> & { period: string; geography_code: string };
+export type Dynamics = Pick<
+  PopulationWardMonthlyPayload,
+  | "release_id"
+  | "source_name"
+  | "source_url"
+  | "license_id"
+  | "license_url"
+  | "period"
+  | "source_fetched_at"
+> & { records: Flow[]; annual: Flow[]; definition: string };
+export const fetchDynamics = fetchJson<Dynamics>;
 
 export interface WardMonthlySeries {
   geography_code: string;
