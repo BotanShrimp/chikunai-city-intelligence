@@ -1,6 +1,6 @@
 import { useCity } from "../../lib/cityContext";
 import { sourceDate } from "../../lib/sourceDate";
-import { ageLabel } from "../../lib/populationBasis";
+import { ageLabel, monthlyLabel } from "../../lib/populationBasis";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { ChartOption } from "../../lib/echarts";
 import { EChartPanel } from "../../components/EChartPanel";
@@ -329,7 +329,11 @@ export function WardComparisonPage({
       </section>
       <EChartPanel
         title={`${chosen.length ? "選択した" + chosen.length + "区" : city.wards.length + "区"} ${activeCfg.label} 比較`}
-        subtitle="上部のボタンで比較指標を切り替えられます。"
+        subtitle={
+          chartMetric === "aging_rate"
+            ? activeCfg.period
+            : wardMonthly.latest_date + " 現在（" + monthlyLabel(wardMonthly) + "）"
+        }
         option={barOption}
         height={chosen.length ? 250 : 530}
         unit={activeCfg.unit}

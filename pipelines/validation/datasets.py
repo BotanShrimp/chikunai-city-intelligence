@@ -106,6 +106,19 @@ def validate_dataset(ds, blob, rid, registry, raw, *, adapter):
             and all(len(s["population"]) == len(s["households"]) == rows for s in series),
             path,
         )
+        if "latest_summary" in data or "latest_date" in data:
+            summary = {r["geography_code"]: r for r in data["latest_summary"]}
+            require(
+                data["latest_date"] == max(data["dates"]) == data["dates"][-1]
+                and len(summary) == len(data["latest_summary"]) == len(series)
+                and all(
+                    s["geography_code"] in summary
+                    and summary[s["geography_code"]]["population_total"] == s["population"][-1]
+                    and summary[s["geography_code"]]["households"] == s["households"][-1]
+                    for s in series
+                ),
+                f"Monthly summary and latest series disagree: {path}",
+            )
         rows *= len(series)
     require(rows == ds["row_count"] > 0, path)
     return data

@@ -52,7 +52,9 @@ export function PopulationPage({
   useEffect(() => {
     syncParams(city, "population", { ward: selectedGeoCode, view });
   }, [selectedGeoCode, view]);
-  const monthly = wardMonthly.latest_summary.find((row) => row.geography_code === selectedGeoCode);
+  const monthly = wardMonthly.latest_summary.find(
+    (row) => row.geography_code === (view === "city" ? city.code : selectedGeoCode),
+  );
   const cityLatestAge = useMemo(
     () =>
       ageWard.annual_series.find((r) => r.is_city && r.reference_date === ageWard.latest_date) ??
@@ -330,7 +332,17 @@ export function PopulationPage({
         </ul>
         <p className="mt-2">増減を比べる際は、同じ統計で基準年がそろう期間を選んでください。</p>
       </details>
-      {view !== "city" && (
+      {view === "city" ? (
+        <section className="rounded-lg border border-slate-300 bg-white p-4">
+          <h2>{city.name}の推計人口</h2>
+          <p className="text-2xl font-bold tabular-nums">
+            {formatNumber(monthly?.population_total)}人
+          </p>
+          <p className="text-sm">
+            {wardMonthly.latest_date} 現在（{monthlyLabel(wardMonthly)}）
+          </p>
+        </section>
+      ) : (
         <>
           <div className="lineup">
             {city.wards.length > 0 && geoSelector}
@@ -475,7 +487,7 @@ export function PopulationPage({
       {view === "age" && (
         <EChartPanel
           title={`年齢3区分・年齢不詳人口の推移（${selectedLatestAge?.geography_name ?? city.name}）`}
-          subtitle={`最新年（${ageWard.latest_date}）の高齢化率（年齢不詳除く）: ${
+          subtitle={`年齢別統計（${ageWard.latest_date}、${ageLabel(ageWard)}）の高齢化率（年齢不詳除く）: ${
             selectedLatestAge?.aging_rate_pct?.toFixed(2) ?? "—"
           }% ／ 年齢不詳: ${formatNumber(selectedLatestAge?.unknown_age)} 人（${
             selectedLatestAge?.unknown_age_share_pct?.toFixed(2) ?? "—"
@@ -542,7 +554,10 @@ export function PopulationPage({
       )}
       {view === "city" && (
         <>
-          <p>以下は{city.name}全体の統計です。市域の変化にもご注意ください。</p>
+          <p>
+            以下は{city.name}
+            全体の統計です。長期推移は各年1月1日の公表値です。月次推計人口とは基準日や改定時期が異なります。
+          </p>
           <EChartPanel
             title={city.name + " 人口・世帯数の長期推移（明治22年〜現在）"}
             subtitle="各年1月1日現在の市全域人口（実線・左軸）と世帯数（破線・右軸）。"

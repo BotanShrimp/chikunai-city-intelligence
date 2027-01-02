@@ -51,7 +51,8 @@ export async function buildSummaryRows(
   const hasMonthly = visibleEntries.some((entry) => entry.role === "monthly");
 
   for (const entry of visibleEntries) {
-    if (basePath === "/" && entry.role === "annual" && hasMonthly) continue;
+    // Only point-in-time series belong in the latest population summary.
+    if (entry.role === "annual" && (hasMonthly || areaCode !== site.city.code)) continue;
 
     const { data } = await download(env, geo, snapshotId, entry);
 
@@ -66,7 +67,10 @@ export async function buildSummaryRows(
           (item: { geography_code: string }) => item.geography_code === region.code,
         );
         if (!series) throw Error("Missing region");
-        const lastIndex = data.dates.length - 1;
+        const lastIndex = data.latest_date
+          ? data.dates.indexOf(data.latest_date)
+          : data.dates.length - 1;
+        if (lastIndex < 0) throw Error("Missing latest reference date");
         const censusYear = data.census_basis?.year;
         const note = Number.isInteger(censusYear)
           ? censusYear + "年国勢調査基準"
@@ -77,7 +81,7 @@ export async function buildSummaryRows(
           data.dates[lastIndex],
           series.population[lastIndex],
           "人",
-          note,
+          "月次推計人口・" + note,
         );
         addSummaryRow(
           rows,

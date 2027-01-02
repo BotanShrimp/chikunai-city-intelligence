@@ -33,16 +33,19 @@ export default function CityExplorer({
   const name = selected.geography_name;
   const dates = data.dates.slice(start, end + 1);
   const values = selected[metric].slice(start, end + 1);
-  const latest = selected[metric][end];
+  const field = metric === "population" ? "population_total" : "households";
+  const latest = data.latest_summary.find((r) => r.geography_code === selected.geography_code)?.[
+    field
+  ];
   const lastYear = Number(data.latest_date.slice(0, 4)) - 1;
   const previous = values[dates.indexOf(lastYear + data.latest_date.slice(4))];
   const change = latest == null || previous == null ? null : latest - previous;
-  const wards = rows
+  const wards = data.latest_summary
     .filter((r) => !r.is_city)
     .map((r) => ({
       code: r.geography_code,
       name: r.geography_name,
-      value: r[metric][end],
+      value: r[field],
     }))
     .sort((a, b) => (b.value ?? -1) - (a.value ?? -1));
   const max = wards[0]?.value;

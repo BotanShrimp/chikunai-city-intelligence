@@ -110,7 +110,7 @@ export function OverviewIsland({ city, prefix, version, search = "" }: OverviewI
             <div className="home-stats grid grid-cols-2 sm:grid-cols-2 lg:grid-cols-4 gap-4">
               {cityLatestMonthly && wardMonthly && (
                 <div className="rounded-lg border border-slate-300 bg-white p-4 space-y-1">
-                  <div className="text-xs font-semibold text-slate-600">推計人口総数</div>
+                  <div className="text-xs font-semibold text-slate-600">{city.name}の推計人口</div>
                   <div className="text-2xl font-bold text-[#14365d] tabular-nums">
                     {cityLatestMonthly.population_total?.toLocaleString("ja-JP") ?? "—"}
                     <span className="text-sm font-normal ms-1">人</span>
